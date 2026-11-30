@@ -1,0 +1,19 @@
+{
+  "name": "Nasdara Command Center",
+  "short_name": "Nasdara",
+  "description": "Honeymoon DayZ server status",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#141713",
+  "background_color": "#141713",
+  "icons": [
+    {
+      "src": "./app-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
