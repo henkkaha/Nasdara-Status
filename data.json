@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-30T19:23:46Z",
+  "generated_at": "2026-11-30T20:56:35Z",
   "interval_minutes": 30,
   "server": {
-    "name": "Honeymoon / Nasdara",
+    "name": "Nasdara",
     "address": "162.33.28.21:9230",
     "query_port": 9231
   },
@@ -371,6 +371,23 @@
         "source": "dayz_identity_ping",
         "sample_at": "2026-11-30T19:23:26Z"
       }
+    },
+    {
+      "at": "2026-11-30T20:56:35Z",
+      "panel": {
+        "state": "offline",
+        "instance_state": "inactive"
+      },
+      "game": {
+        "reachable": null
+      },
+      "logs": {
+        "available": false
+      },
+      "memory_pct": null,
+      "player_ping": {
+        "status": "offline"
+      }
     }
   ],
   "events": [
@@ -397,6 +414,12 @@
       "kind": "info",
       "label": "Uudelleenkäynnistys havaittu",
       "detail": "Prosessin uptime pienentynyt; ei automaattista syypäätelmää."
+    },
+    {
+      "at": "2026-11-30T20:56:35Z",
+      "kind": "info",
+      "label": "DayZ-instanssi ei aktiivinen",
+      "detail": "Valheim on valittu yhteiselle palvelimelle."
     }
   ]
 }
