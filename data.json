@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-30T18:30:50Z",
+  "generated_at": "2026-11-30T19:06:27Z",
   "interval_minutes": 30,
   "server": {
     "name": "Honeymoon / Nasdara",
@@ -30,6 +30,8 @@
         "day_acceleration": 12,
         "night_acceleration": 1,
         "ping_ms": 226,
+        "steam_rtt_ms": null,
+        "challenge": null,
         "reachable": true,
         "name": "Nasdara - Henkkaha",
         "map": "nasdara",
@@ -45,7 +47,10 @@
         "lines_checked": 1276,
         "available": true
       },
-      "memory_pct": 99.77
+      "memory_pct": 99.77,
+      "player_ping": {
+        "status": "unavailable"
+      }
     },
     {
       "at": "2026-11-30T18:11:16Z",
@@ -69,6 +74,8 @@
         "day_acceleration": 12,
         "night_acceleration": 1,
         "ping_ms": 227,
+        "steam_rtt_ms": null,
+        "challenge": null,
         "reachable": true,
         "name": "Nasdara - Henkkaha",
         "map": "nasdara",
@@ -84,7 +91,10 @@
         "lines_checked": 1276,
         "available": true
       },
-      "memory_pct": 99.77
+      "memory_pct": 99.77,
+      "player_ping": {
+        "status": "unavailable"
+      }
     },
     {
       "at": "2026-11-30T18:29:47Z",
@@ -108,6 +118,8 @@
         "day_acceleration": 12,
         "night_acceleration": 1,
         "ping_ms": 290,
+        "steam_rtt_ms": null,
+        "challenge": null,
         "reachable": true,
         "name": "Nasdara - Henkkaha",
         "map": "nasdara",
@@ -123,7 +135,10 @@
         "lines_checked": 1276,
         "available": true
       },
-      "memory_pct": 99.78
+      "memory_pct": 99.78,
+      "player_ping": {
+        "status": "unavailable"
+      }
     },
     {
       "at": "2026-11-30T18:30:50Z",
@@ -147,6 +162,8 @@
         "day_acceleration": 12,
         "night_acceleration": 1,
         "ping_ms": 278,
+        "steam_rtt_ms": null,
+        "challenge": null,
         "reachable": true,
         "name": "Nasdara - Henkkaha",
         "map": "nasdara",
@@ -162,7 +179,54 @@
         "lines_checked": 1276,
         "available": true
       },
-      "memory_pct": 99.77
+      "memory_pct": 99.77,
+      "player_ping": {
+        "status": "unavailable"
+      }
+    },
+    {
+      "at": "2026-11-30T19:06:27Z",
+      "panel": {
+        "memory_bytes": 8565862400,
+        "cpu_absolute": 0.668,
+        "disk_bytes": 6345964724,
+        "uptime": 6660306,
+        "network_rx_bytes": 967141302,
+        "network_tx_bytes": 15879954,
+        "ram_mib": 10240,
+        "base_ram_mib": 10240,
+        "cpu_limit": 800,
+        "disk_mib": 0,
+        "state": "running"
+      },
+      "game": {
+        "players": 0,
+        "max_players": 64,
+        "queue": 0,
+        "day_acceleration": 12,
+        "night_acceleration": 1,
+        "ping_ms": 300,
+        "steam_rtt_ms": 147,
+        "challenge": true,
+        "reachable": true,
+        "name": "Nasdara - Henkkaha",
+        "map": "nasdara",
+        "password_required": false,
+        "version": "1.30.164423",
+        "game_time": "14:57"
+      },
+      "logs": {
+        "errors": 0,
+        "warnings": 12,
+        "oom": 0,
+        "files_checked": 2,
+        "lines_checked": 1292,
+        "available": true
+      },
+      "memory_pct": 79.78,
+      "player_ping": {
+        "status": "unavailable"
+      }
     }
   ],
   "events": [
@@ -177,6 +241,12 @@
       "kind": "critical",
       "label": "Muisti kriittinen",
       "detail": "99.8 % muistikiintiöstä mittaushetkellä."
+    },
+    {
+      "at": "2026-11-30T19:06:27Z",
+      "kind": "good",
+      "label": "Muistikuorma laskenut",
+      "detail": "Käyttö alle 85 % muistikiintiöstä."
     }
   ]
 }
