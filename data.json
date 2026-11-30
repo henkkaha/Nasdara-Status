@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-30T19:06:27Z",
+  "generated_at": "2026-11-30T19:12:44Z",
   "interval_minutes": 30,
   "server": {
     "name": "Honeymoon / Nasdara",
@@ -227,6 +227,100 @@
       "player_ping": {
         "status": "unavailable"
       }
+    },
+    {
+      "at": "2026-11-30T19:11:17Z",
+      "panel": {
+        "memory_bytes": 7701803008,
+        "cpu_absolute": 6.486,
+        "disk_bytes": 6346675872,
+        "uptime": 106338,
+        "network_rx_bytes": 193900,
+        "network_tx_bytes": 102528,
+        "ram_mib": 10240,
+        "base_ram_mib": 10240,
+        "cpu_limit": 800,
+        "disk_mib": 0,
+        "state": "running"
+      },
+      "game": {
+        "players": 0,
+        "max_players": 64,
+        "queue": 0,
+        "day_acceleration": 12,
+        "night_acceleration": 1,
+        "ping_ms": 324,
+        "steam_rtt_ms": 147,
+        "challenge": true,
+        "reachable": true,
+        "name": "Nasdara - Henkkaha",
+        "map": "nasdara",
+        "password_required": false,
+        "version": "1.30.164423",
+        "game_time": "19:09"
+      },
+      "logs": {
+        "errors": 0,
+        "warnings": 205,
+        "oom": 0,
+        "files_checked": 2,
+        "lines_checked": 1019,
+        "available": true
+      },
+      "memory_pct": 71.73,
+      "player_ping": {
+        "status": "unavailable"
+      }
+    },
+    {
+      "at": "2026-11-30T19:12:44Z",
+      "panel": {
+        "memory_bytes": 7753895936,
+        "cpu_absolute": 3.975,
+        "disk_bytes": 6346675872,
+        "uptime": 210262,
+        "network_rx_bytes": 270888,
+        "network_tx_bytes": 169940,
+        "ram_mib": 10240,
+        "base_ram_mib": 10240,
+        "cpu_limit": 800,
+        "disk_mib": 0,
+        "state": "running"
+      },
+      "game": {
+        "players": 0,
+        "max_players": 64,
+        "queue": 0,
+        "day_acceleration": 12,
+        "night_acceleration": 1,
+        "ping_ms": 270,
+        "steam_rtt_ms": 145,
+        "challenge": true,
+        "reachable": true,
+        "name": "Nasdara - Henkkaha",
+        "map": "nasdara",
+        "password_required": false,
+        "version": "1.30.164423",
+        "game_time": "19:20"
+      },
+      "logs": {
+        "errors": 0,
+        "warnings": 186,
+        "oom": 0,
+        "files_checked": 2,
+        "lines_checked": 1019,
+        "available": true
+      },
+      "memory_pct": 72.21,
+      "player_ping": {
+        "status": "empty",
+        "count": 0,
+        "avg_ms": null,
+        "min_ms": null,
+        "max_ms": null,
+        "source": "dayz_identity_ping",
+        "sample_at": "2026-11-30T19:12:25Z"
+      }
     }
   ],
   "events": [
@@ -247,6 +341,12 @@
       "kind": "good",
       "label": "Muistikuorma laskenut",
       "detail": "Käyttö alle 85 % muistikiintiöstä."
+    },
+    {
+      "at": "2026-11-30T19:11:17Z",
+      "kind": "info",
+      "label": "Uudelleenkäynnistys havaittu",
+      "detail": "Prosessin uptime pienentynyt; ei automaattista syypäätelmää."
     }
   ]
 }
