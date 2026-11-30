@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "version": "1.1",
+  "updated_at": "2026-11-30",
+  "source": "Varmennettu Nasdara-asennus ja pingimittauksen käynnistystesti. Pelisääntöjen määrät ovat konfiguraation tavoitteita.",
+  "mods": [
+    {
+      "name": "Henkka Nasdara Server",
+      "type": "Vain palvelimella",
+      "description": "Uudet ajoneuvot ajovalmiiksi, nesteet ja polttoaine täyteen syntyessä sekä Nasdaran sateen vähentäminen.",
+      "status": "Ladattu käynnistystestissä"
+    },
+    {
+      "name": "Enhanced Survival",
+      "type": "Mission / XML ja JSON",
+      "description": "Mukautettu tavaratalous, aloitusvarustus, ajoneuvot, ympäristö, kestävyys ja rakentaminen.",
+      "status": "Asennettu ja tiedostot varmennettu"
+    },
+    {
+      "name": "Command Center – pelipingi",
+      "type": "Mission-skripti",
+      "description": "DayZ:n oma pelaajakohtainen viive mitataan 30 sekunnin välein ja julkaistaan vain koosteena.",
+      "status": "Käynnistystesti läpäisty; pelaajamittaus odottaa pelaajia"
+    }
+  ],
+  "groups": [
+    {
+      "title": "Selviytyminen ja varusteet",
+      "items": [
+        [
+          "Ruoka ja juoma",
+          "3×"
+        ],
+        [
+          "Ammukset ja nuolet",
+          "5×"
+        ],
+        [
+          "Aseet",
+          "2×"
+        ],
+        [
+          "Uusien tavaroiden kunto",
+          "Pristine"
+        ],
+        [
+          "Aloituspaketti",
+          "Varsijousi + 9 nuolta, ei pistoolia"
+        ],
+        [
+          "Muut aloitusvarusteet",
+          "Reppu, vaatteet, vettä, kaksi ruoka-annosta, puukko, siteet, kompassi, kartta ja tulitikut"
+        ],
+        [
+          "Kestävyys",
+          "Valittujen toimintojen kulutus 50 % normaalista"
+        ]
+      ]
+    },
+    {
+      "title": "Ajoneuvot ja rakentaminen",
+      "items": [
+        [
+          "Ajoneuvot",
+          "3× · 219 tavoite, 90 moottoripyörää"
+        ],
+        [
+          "Uudet ajoneuvot",
+          "Ajovalmiit, ehjät, täydet nesteet"
+        ],
+        [
+          "Kulutus ja törmäysvahingot",
+          "Normaalit käytön aikana"
+        ],
+        [
+          "Rakennustarvikkeet",
+          "5× (suuret tiilikasat enintään 122 paikkaa)"
+        ],
+        [
+          "Rakentaminen",
+          "Useita sijoitus- ja törmäysrajoituksia poistettu"
+        ]
+      ]
+    },
+    {
+      "title": "Pelimaailma",
+      "items": [
+        [
+          "Zombiet",
+          "2× · kokonaisraja 2 000"
+        ],
+        [
+          "Villieläimet",
+          "2× · kokonaisraja 400"
+        ],
+        [
+          "Erikoistapahtumat",
+          "2× valitut aktiiviset tapahtumat"
+        ],
+        [
+          "Sade",
+          "Harvempi ja kevyempi"
+        ],
+        [
+          "PvP ja tukikohtien vahingot",
+          "Normaalit, ei erillistä PvE- tai vahinkosuojaa"
+        ]
+      ]
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-11-30",
+      "title": "Pelisäännöt 1.0",
+      "description": "Nasdara Enhanced Survival, 53 mission- ja moditiedostoa varmennettu. Oma palvelinmodi ja mission ladattu onnistuneessa käynnistystestissä."
+    },
+    {
+      "date": "2026-11-30",
+      "title": "Palvelin 1.1",
+      "description": "10 GiB RAM vahvistettu. DayZ:n natiivi pelipingin kooste asennettu ja palvelimen käynnistyminen varmistettu."
+    },
+    {
+      "date": "2026-11-30",
+      "title": "Command Center 1.2",
+      "description": "Military-sovelluskuvake, erilliset Steam- ja pelipingin kuvaajat, koputus ylläpitoon sekä julkinen pelisääntö- ja muutoslista."
+    }
+  ]
+}
