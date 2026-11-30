@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-30T19:12:44Z",
+  "generated_at": "2026-11-30T19:23:46Z",
   "interval_minutes": 30,
   "server": {
     "name": "Honeymoon / Nasdara",
@@ -321,6 +321,56 @@
         "source": "dayz_identity_ping",
         "sample_at": "2026-11-30T19:12:25Z"
       }
+    },
+    {
+      "at": "2026-11-30T19:23:46Z",
+      "panel": {
+        "memory_bytes": 8019865600,
+        "cpu_absolute": 3.817,
+        "disk_bytes": 6346891612,
+        "uptime": 871068,
+        "network_rx_bytes": 698986,
+        "network_tx_bytes": 540001,
+        "ram_mib": 10240,
+        "base_ram_mib": 10240,
+        "cpu_limit": 800,
+        "disk_mib": 0,
+        "state": "running"
+      },
+      "game": {
+        "players": 0,
+        "max_players": 64,
+        "queue": 0,
+        "day_acceleration": 12,
+        "night_acceleration": 1,
+        "ping_ms": 214,
+        "steam_rtt_ms": 98,
+        "challenge": true,
+        "reachable": true,
+        "name": "Nasdara - Henkkaha",
+        "map": "nasdara",
+        "password_required": false,
+        "version": "1.30.164423",
+        "game_time": "21:32"
+      },
+      "logs": {
+        "errors": 0,
+        "warnings": 66,
+        "oom": 0,
+        "files_checked": 2,
+        "lines_checked": 1019,
+        "available": true
+      },
+      "memory_pct": 74.69,
+      "player_ping": {
+        "status": "empty",
+        "count": 0,
+        "avg_ms": null,
+        "min_ms": null,
+        "max_ms": null,
+        "source": "dayz_identity_ping",
+        "sample_at": "2026-11-30T19:23:26Z"
+      }
     }
   ],
   "events": [
@@ -334,13 +384,13 @@
       "at": "2026-11-30T17:39:50Z",
       "kind": "critical",
       "label": "Muisti kriittinen",
-      "detail": "99.8 % muistikiintiöstä mittaushetkellä."
+      "detail": "Muistikiintiön kriittinen raja havaittu."
     },
     {
       "at": "2026-11-30T19:06:27Z",
       "kind": "good",
       "label": "Muistikuorma laskenut",
-      "detail": "Käyttö alle 85 % muistikiintiöstä."
+      "detail": "Muistikuorma laskenut normaalialueelle."
     },
     {
       "at": "2026-11-30T19:11:17Z",
