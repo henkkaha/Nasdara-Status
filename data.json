@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-30T17:39:50Z",
+  "interval_minutes": 30,
+  "server": {
+    "name": "Honeymoon / Nasdara",
+    "address": "162.33.28.21:9230",
+    "query_port": 9231
+  },
+  "samples": [
+    {
+      "at": "2026-11-30T17:39:50Z",
+      "panel": {
+        "memory_bytes": 8570310656,
+        "cpu_absolute": 0.88,
+        "disk_bytes": 6338097144,
+        "uptime": 1465873,
+        "network_rx_bytes": 961963293,
+        "network_tx_bytes": 9788806,
+        "ram_mib": 8192,
+        "base_ram_mib": 8192,
+        "cpu_limit": 800,
+        "disk_mib": 0,
+        "state": "running"
+      },
+      "game": {
+        "players": 0,
+        "max_players": 64,
+        "queue": 0,
+        "day_acceleration": 12,
+        "night_acceleration": 1,
+        "ping_ms": 226,
+        "reachable": true,
+        "name": "Nasdara - Henkkaha",
+        "map": "nasdara",
+        "password_required": false,
+        "version": "1.30.164423",
+        "game_time": "21:40"
+      },
+      "logs": {
+        "errors": 0,
+        "warnings": 54,
+        "oom": 0,
+        "files_checked": 2,
+        "lines_checked": 1276,
+        "available": true
+      },
+      "memory_pct": 99.77
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-11-30T17:39:50Z",
+      "kind": "info",
+      "label": "Seuranta aloitettu",
+      "detail": "Ensimmäinen mittaus tallennettu."
+    },
+    {
+      "at": "2026-11-30T17:39:50Z",
+      "kind": "critical",
+      "label": "Muisti kriittinen",
+      "detail": "99.8 % muistikiintiöstä mittaushetkellä."
+    }
+  ]
+}
