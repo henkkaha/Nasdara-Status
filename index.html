@@ -27,7 +27,7 @@
 <body>
 <main>
 <header>
-<div class="brand"><img class="emblem" src="./app-icon.png" width="56" height="56" alt="Nasdara Command Center"><div><div class="kicker">Honeymoon • DayZ</div><h1>Nasdara Command Center</h1></div></div>
+<div class="brand"><img class="emblem" src="./app-icon.png" width="56" height="56" alt="Nasdara Command Center"><div><div class="kicker">NASDARA • DAYZ</div><h1>Nasdara Command Center</h1></div></div>
 <div class="tools"><button id="export" class="btn desktop">CSV</button><button id="refresh" class="btn" aria-label="Päivitä näkymä">↻ Päivitä</button></div>
 </header>
 <nav class="nav-links" aria-label="Sivun osiot"><a href="#tilanne">Tilanne</a><a href="#seuranta">Seuranta</a><a href="#pelisaannot">Modit ja pelisäännöt</a><a href="#muutoshistoria">Muutoshistoria</a><a href="#koputus">Koputa ylläpitoon</a></nav>
@@ -103,7 +103,7 @@ function renderKnock(s){
  const stale=!Number.isFinite(age)||age>75*60000;
  const h=$('knockTitle'),t=$('knockText');
  if(stale){h.textContent='Onko palvelin poissa?';t.textContent='Viimeisin tilatieto on vanhentunut tai puuttuu. Jos peliin ei pääse, koputa ylläpitoon. Pyyntö ei käynnistä palvelinta automaattisesti.'}
- else if(p.state==='offline'||g.reachable===false){h.textContent='Palvelin ei vastaa – koputa ylläpitoon';t.textContent='Lähetä ylläpidolle tarkistus- tai käynnistyspyyntö. Koputus ei käynnistä palvelinta automaattisesti.'}
+ else if((p.state==='offline'&&p.instance_state!=='inactive')||g.reachable===false){h.textContent='Palvelin ei vastaa – koputa ylläpitoon';t.textContent='Lähetä ylläpidolle tarkistus- tai käynnistyspyyntö. Koputus ei käynnistä palvelinta automaattisesti.'}
  else if(p.state==='starting'||p.state==='stopping'){h.textContent='Palvelimen tila muuttuu';t.textContent='Jos käynnistyminen ei onnistu, voit koputtaa ylläpitoon.'}
  else{h.textContent='Koputa ylläpitoon';t.textContent='Jos peliin ei pääse tai tarvitset ylläpitoa, lähetä tarkistuspyyntö. Viimeisin mittaus kertoo palvelimen tilanteen.'}
 }
@@ -157,7 +157,8 @@ function freshness(){
 function render(){
  const s=payload?.samples?.at(-1);renderKnock(s);if(!s){set('statusText','Odotetaan ensimmäistä mittausta');freshness();return}
  const p=s.panel||{},g=s.game||{},l=s.logs||{};let state='unknown',status='Tilaa ei vahvistettu';
- if(p.state==='offline'){state='critical';status='Offline'}
+ if(p.instance_state==='inactive'){state='unknown';status='Offline · Valheim-instanssi aktiivinen'}
+ else if(p.state==='offline'){state='critical';status='Offline'}
  else if(p.state==='starting'||p.state==='stopping'){state='warning';status=p.state==='starting'?'Käynnistyy':'Sammuu'}
  else if(g.reachable){state='good';status=p.state==='running'?'Online · Pelattavissa':'Pelikysely vastaa'}
  else if(p.state==='running'){state='warning';status='Käynnissä · pelikysely ei vastaa'}
