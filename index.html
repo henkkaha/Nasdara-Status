@@ -19,6 +19,9 @@
 @media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom-grid{grid-template-columns:1fr}.clock{padding-left:20px}.hero{padding:23px}.brand h1{font-size:21px}}
 @media(max-width:580px){main{padding:18px 14px 40px}header{gap:7px;margin-bottom:17px}.emblem{width:36px;height:36px}.brand{gap:9px}.brand h1{font-size:17px}.kicker{font-size:9px}.tools .desktop{display:none}.hero{grid-template-columns:1fr;padding:20px;gap:18px}.clock{border-left:0;border-top:1px solid #514b3c;padding:16px 0 0}.clock strong{font-size:43px}.hero h2{font-size:32px}.metrics,.charts,.summary{gap:8px}.metrics .card{padding:13px}.metric{font-size:26px}.card{padding:13px}.section{margin-top:25px}.charts{grid-template-columns:1fr}.summary .card{padding:11px}.summary strong{font-size:18px}.summary .label{font-size:11px}.range button{padding:5px 8px}.event{gap:9px}.event time{font-size:10px}.section-title h2{font-size:17px}.address{font-size:12px}.btn{font-size:12px;padding:8px 10px}}
 .brand .emblem{width:56px;height:56px;display:block;object-fit:cover;border-radius:12px;border:1px solid #75674a;flex:none}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.install-tip{color:var(--muted);font-size:12px;margin:9px 0 0}.network-note{font-size:12px;color:var(--muted);margin:12px 0 0}.install-link{color:var(--sand)}@media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){.brand .emblem{width:44px;height:44px}.metrics .card:last-child{grid-column:1/-1}}
+
+.nav-links{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.nav-links a{font-size:12px;text-decoration:none;padding:7px 12px;border:1px solid var(--line);border-radius:8px;color:var(--muted);background:var(--panel)}.nav-links a:hover{color:var(--sand);border-color:#75674a}.knock-card{border:1px solid #6b5737;background:linear-gradient(125deg,#302c21,#222820);border-radius:13px;padding:17px;margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:16px}.knock-card h3{margin:0 0 5px;font-size:16px;color:var(--sand)}.knock-card p{margin:0;color:var(--muted);font-size:13px;max-width:680px}.knock-actions{display:flex;gap:8px;flex-wrap:wrap;flex:none}.knock-actions a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.rules-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.rules-grid h3{margin:0 0 6px;font-size:15px;color:var(--sand)}.rules-grid p{margin:7px 0;font-size:13px;color:var(--muted)}.rule-status{font-size:11px;color:var(--green);display:block}.rule-list{display:grid;gap:0;margin:6px 0 0}.rule-list div{border-top:1px solid var(--line);padding:10px 0}.rule-list dt{font-size:12px;color:var(--muted)}.rule-list dd{margin:3px 0 0;font-size:14px;color:var(--fg);font-weight:550;overflow-wrap:anywhere}.history-list{display:grid;gap:0}.history-row{display:grid;grid-template-columns:100px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.history-row:last-child{border:0}.history-row strong{display:block;color:var(--sand);font-size:14px}.history-row p{margin:4px 0 0;font-size:13px;color:var(--muted)}.history-row time{font:12px var(--mono);color:var(--muted)}.stale-tag{color:var(--warn)}
+@media(max-width:850px){.rules-grid{grid-template-columns:1fr 1fr}.knock-card{align-items:flex-start;flex-direction:column}}@media(max-width:580px){.rules-grid{grid-template-columns:1fr}.history-row{grid-template-columns:1fr;gap:4px}.knock-actions{width:100%;flex-wrap:wrap}.knock-actions .primary{flex:1}.knock-card{padding:14px}}
 </style>
 </head>
 <body>
@@ -27,13 +30,18 @@
 <div class="brand"><img class="emblem" src="./app-icon.png" width="56" height="56" alt="Nasdara Command Center"><div><div class="kicker">Honeymoon • DayZ</div><h1>Nasdara Command Center</h1></div></div>
 <div class="tools"><button id="export" class="btn desktop">CSV</button><button id="refresh" class="btn" aria-label="Päivitä näkymä">↻ Päivitä</button></div>
 </header>
+<nav class="nav-links" aria-label="Sivun osiot"><a href="#tilanne">Tilanne</a><a href="#seuranta">Seuranta</a><a href="#pelisaannot">Modit ja pelisäännöt</a><a href="#muutoshistoria">Muutoshistoria</a><a href="#koputus">Koputa ylläpitoon</a></nav>
 <section class="hero" aria-label="Palvelimen tila">
 <div><div id="status" class="status"><span class="dot"></span><span id="statusText">Haetaan mittausta…</span></div><h2 id="serverName">Nasdara</h2><p id="subtitle">Badlands · Yhteinen selviytymispalvelin</p>
 <div class="join"><code id="address" class="address">162.33.28.21:9230</code><button class="btn primary" id="copy">Kopioi osoite</button><a class="btn" href="steam://connect/162.33.28.21:9230" style="text-decoration:none">Liity peliin ↗</a></div>
 </div>
 <div class="clock"><div class="kicker">Pelimaailman aika · mittaushetkellä</div><strong id="gameTime">—:—</strong><div class="muted" id="gameTimeDetail">Steam-kyselyn ilmoittama pelikello</div><div id="fresh" class="fresh" aria-live="polite">Odotetaan mittausta.</div></div>
 </section>
-<section class="section">
+<section class="knock-card" id="koputus" aria-labelledby="knockTitle">
+<div><div class="kicker">YLLÄPITO · KOPUTUS</div><h3 id="knockTitle">Koputa ylläpitoon</h3><p id="knockText">Jos palvelimelle ei pääse, lähetä ylläpidolle käynnistys- tai tarkistuspyyntö. Koputus ei käynnistä palvelinta automaattisesti.</p><p style="margin-top:5px;font-size:12px">Avaa valmiiksi täytetyn julkisen GitHub-pyynnön. Kirjaudu ja paina Create; pyyntö mainitsee ylläpitäjän. Älä lisää yksityisiä tietoja.</p></div>
+<div class="knock-actions"><a class="btn" href="https://github.com/henkkaha/Nasdara-Status/issues?q=is%3Aissue+is%3Aopen+KOPUTUS" target="_blank" rel="noopener noreferrer">Avoimet pyynnöt</a><a id="knockLink" class="btn primary" href="https://github.com/henkkaha/Nasdara-Status/issues/new?title=KOPUTUS%3A%20Nasdara%20%E2%80%93%20k%C3%A4ynnistyspyynt%C3%B6&amp;body=%40henkkaha%0A%0AHaluaisin%20liitty%C3%A4%20Nasdara-palvelimelle%2C%20mutta%20peliin%20ei%20p%C3%A4%C3%A4se.%20Voisitko%20tarkistaa%20palvelimen%20tilanteen%3F%0A%0A**Lis%C3%A4tiedot%20(vapaaehtoinen)%3A**%0A%0A---%0ANasdara%20Command%20Center%20%C2%B7%20koputus%20yll%C3%A4pitoon%0A%C3%84l%C3%A4%20kirjoita%20t%C3%A4h%C3%A4n%20salasanoja%20tai%20muita%20yksityisi%C3%A4%20tietoja.%20Pyynt%C3%B6%20on%20julkinen." target="_blank" rel="noopener noreferrer">♢ Koputa ylläpitoon</a></div>
+</section>
+<section class="section" id="tilanne">
 <div class="section-title"><div><h2>Tilannekuva</h2><p>Viimeisin mitattu tila · kaikki ajat Suomen aikaa</p></div></div>
 <div class="metrics">
 <div class="card"><div class="label">PELAAJAT</div><div id="players" class="metric">—</div><div id="playersDetail" class="detail">Pelaajapaikat</div><div class="track"><span id="playersBar"></span></div></div>
@@ -49,7 +57,7 @@
 <p class="network-note">Pelipingi = DayZ:n mittaama yhteys aktiivisilta pelaajilta. Steam RTT = GitHubin mittauspisteen UDP-vaste; ei oma pelipingi. <span id="queryTotal"></span></p>
 <div class="health-note hidden" id="healthNote"><span class="warning">▲</span><div><strong id="healthTitle"></strong><p id="healthDetail"></p></div></div>
 </section>
-<section class="section">
+<section class="section" id="seuranta">
 <div class="section-title"><div><h2>Suorituskyky ja pelaajat</h2><p id="rangeDetail">Mittauspisteet, ei arvioitua historiaa.</p></div><div class="range" role="group" aria-label="Aikaväli"><button data-hours="24" aria-pressed="true">24 h</button><button data-hours="168" aria-pressed="false">7 pv</button><button data-hours="720" aria-pressed="false">30 pv</button></div></div>
 <div class="charts">
 <div class="card"><div class="chart-head"><h3>RAM · % kiintiöstä</h3><span class="chart-stat" id="memoryStat">—</span></div><div id="memoryChart"></div></div>
@@ -74,10 +82,60 @@
 </dl></div>
 </div>
 </section>
+<section class="section" id="pelisaannot">
+<div class="section-title"><div><h2>Modit ja pelisäännöt</h2><p id="rulesStamp">Haetaan varmennettua palvelinkonfiguraatiota.</p></div></div>
+<div id="modCards" class="rules-grid" aria-live="polite"></div>
+<div id="ruleGroups" class="rules-grid" style="margin-top:12px"></div>
+<p class="network-note" id="rulesSource">Konfiguraation tavoitemäärät eivät ole sama asia kuin sillä hetkellä maailmaan syntyneiden tavaroiden määrä.</p>
+</section>
+<section class="section" id="muutoshistoria">
+<div class="section-title"><div><h2>Muutoshistoria</h2><p>Vain toteutetut palvelin- ja sivustomuutokset.</p></div></div>
+<div class="card history-list" id="changeHistory" aria-live="polite"><p class="muted">Haetaan muutoshistoriaa.</p></div>
+</section>
 <footer>Nasdara Command Center · BisectHosting Starbase API + Steam A2S. Päivitys noin 30 min välein; ajastus voi viivästyä. Päivitä-painike lataa uusimman tallennetun mittauksen. Muistilukema on hallintapaneelin ilmoittama käyttö, ei yksinään todiste muistivuodosta. Steam RTT mitataan GitHubin palvelimelta. Pelipingi perustuu DayZ:n omiin pelaajatilastoihin; mittaus puuttuu, jos pelaajia tai mittauslähdettä ei ole. Lokitietojen osumat eivät ole vahvistettuja kaatumisia. Ei pelaajien nimiä eikä API-avaimia.<p class="install-tip"><strong>Asenna puhelimeen:</strong> iPhonen Safarissa Jaa → Lisää Koti-valikkoon. Androidissa selaimen valikosta Lisää aloitusnäyttöön. Kuvake ja nimi tulevat sivulta.</p></footer>
 </main>
 <script>
 'use strict';
+
+function renderKnock(s){
+ const p=s?.panel||{},g=s?.game||{};
+ const age=payload?.generated_at?Date.now()-new Date(payload.generated_at).getTime():Infinity;
+ const stale=!Number.isFinite(age)||age>75*60000;
+ const h=$('knockTitle'),t=$('knockText');
+ if(stale){h.textContent='Onko palvelin poissa?';t.textContent='Viimeisin tilatieto on vanhentunut tai puuttuu. Jos peliin ei pääse, koputa ylläpitoon. Pyyntö ei käynnistä palvelinta automaattisesti.'}
+ else if(p.state==='offline'||g.reachable===false){h.textContent='Palvelin ei vastaa – koputa ylläpitoon';t.textContent='Lähetä ylläpidolle tarkistus- tai käynnistyspyyntö. Koputus ei käynnistä palvelinta automaattisesti.'}
+ else if(p.state==='starting'||p.state==='stopping'){h.textContent='Palvelimen tila muuttuu';t.textContent='Jos käynnistyminen ei onnistu, voit koputtaa ylläpitoon.'}
+ else{h.textContent='Koputa ylläpitoon';t.textContent='Jos peliin ei pääse tai tarvitset ylläpitoa, lähetä tarkistuspyyntö. Viimeisin mittaus kertoo palvelimen tilanteen.'}
+}
+function node(tag,text,className){
+ const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(className)e.className=className;return e;
+}
+async function loadRules(){
+ try{
+  const res=await fetch('./server-rules.json?t='+Date.now(),{cache:'no-store'});
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const d=await res.json();
+  if(d.schema!==1||!Array.isArray(d.mods)||!Array.isArray(d.groups)||!Array.isArray(d.history))throw Error('Virheellinen rekisteri');
+  const mods=$('modCards'),groups=$('ruleGroups'),history=$('changeHistory');
+  mods.replaceChildren();groups.replaceChildren();history.replaceChildren();
+  $('rulesStamp').textContent='Pelisääntöversio '+d.version+' · päivitetty '+d.updated_at;
+  $('rulesSource').textContent=d.source+' Konfiguraation määrät eivät ole reaaliaikaisia tavaralaskureita.';
+  for(const item of d.mods){
+   const el=node('div',undefined,'card');el.append(node('div',item.type,'kicker'),node('h3',item.name),node('p',item.description),node('span',item.status,'rule-status'));mods.append(el);
+  }
+  for(const group of d.groups){
+   const el=node('div',undefined,'card');el.append(node('h3',group.title));
+   const dl=node('dl',undefined,'rule-list');
+   for(const pair of group.items){const row=node('div');row.append(node('dt',pair[0]),node('dd',pair[1]));dl.append(row);}
+   el.append(dl);groups.append(el);
+  }
+  for(const item of [...d.history].reverse()){
+   const row=node('div',undefined,'history-row'),when=node('time',item.date),details=node('div');
+   when.dateTime=item.date;details.append(node('strong',item.title),node('p',item.description));row.append(when,details);history.append(row);
+  }
+ }catch(e){$('rulesStamp').textContent='Pelisääntörekisteri ei juuri nyt vastaa.';}
+}
+
 const $=id=>document.getElementById(id);
 const set=(id,v)=>{$(id).textContent=v===null||v===undefined?'—':String(v)};
 const num=v=>typeof v==='number'&&Number.isFinite(v);
@@ -97,7 +155,7 @@ function freshness(){
  el.textContent='Mittaus '+timestamp(t)+' · '+(minutes<1?'juuri nyt':minutes+' min sitten')+(minutes>75?' · Vanhentunut tieto':'');el.className=minutes>75?'fresh stale':'fresh';
 }
 function render(){
- const s=payload?.samples?.at(-1);if(!s){set('statusText','Odotetaan ensimmäistä mittausta');freshness();return}
+ const s=payload?.samples?.at(-1);renderKnock(s);if(!s){set('statusText','Odotetaan ensimmäistä mittausta');freshness();return}
  const p=s.panel||{},g=s.game||{},l=s.logs||{};let state='unknown',status='Tilaa ei vahvistettu';
  if(p.state==='offline'){state='critical';status='Offline'}
  else if(p.state==='starting'||p.state==='stopping'){state='warning';status=p.state==='starting'?'Käynnistyy':'Sammuu'}
@@ -165,7 +223,7 @@ async function load(){
 $('refresh').addEventListener('click',load);$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('address').textContent);$('copy').textContent='Kopioitu';setTimeout(()=>$('copy').textContent='Kopioi osoite',1500)}catch(e){window.prompt('Kopioi osoite',$('address').textContent)}});
 document.querySelectorAll('[data-hours]').forEach(btn=>btn.addEventListener('click',()=>{hours=Number(btn.dataset.hours);document.querySelectorAll('[data-hours]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));renderRange()}));
 $('export').addEventListener('click',()=>{if(!payload)return;const csv=['timestamp_utc,state,ram_bytes,ram_pct,cpu_pct,players,slots,steam_query_total_ms,steam_rtt_ms,player_ping_avg_ms,player_ping_min_ms,player_ping_max_ms,player_ping_count,game_time',...selected.map(s=>[s.at,s.panel?.state,s.panel?.memory_bytes,s.memory_pct,s.panel?.cpu_absolute,s.game?.players,s.game?.max_players,s.game?.ping_ms,s.game?.steam_rtt_ms,s.player_ping?.avg_ms,s.player_ping?.min_ms,s.player_ping?.max_ms,s.player_ping?.count,s.game?.game_time].map(v=>v??'').join(','))].join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='nasdara-mittaukset.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-load();setInterval(load,60000);setInterval(freshness,30000);
+load();loadRules();setInterval(load,60000);setInterval(loadRules,60000);setInterval(()=>{freshness();renderKnock(payload?.samples?.at(-1));},30000);
 </script>
 </body>
 </html>
