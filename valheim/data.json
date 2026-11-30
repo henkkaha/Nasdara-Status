@@ -1,1 +1,159 @@
-{"memory_bytes":1868357632,"ram_mib":10240,"memory_pct":17.4,"cpu_absolute":0.688,"cpu_limit":800,"disk_bytes":5617090850,"uptime":361601,"network_rx_bytes":1100904,"network_tx_bytes":279524,"players":0,"max_players":10,"steam_rtt_ms":147,"steam_total_ms":295,"day":298,"state":"online","active_game":"valheim","branch":"public-test","build_status":"unknown","version_status":"compatible_update","mod_loader":"enabled","mods_status":"loaded_plugins","ping_status":"empty","telemetry_source":"native_plugin","measured_at":"2026-11-30T21:13:33Z","query_verified":true,"auto_update":false,"server_version":"1.0.30","installed_build":"26870897","game_time":"01:39","world_sample_at":"2026-11-30T21:13:35Z","schema":2,"interval_minutes":30,"release":{"latest_version":"1.0.32","minimum_compatible":"1.0.30","release_source":"steam_official_news","release_at":"2026-11-30"},"latest_version":"1.0.32","mods":[{"name":"Honeymoon Telemetry","version":"1.0.0"}],"world_settings":{"PresetModifiers":{"preset":"normal"},"WorldModifiers":{"combat":"","deathpenalty":"","resources":"muchmore","portals":"","raids":""},"KeyModifiers":{"playerevents":"false","deathdeleteunequipped":"false","noportals":"false","nopseudodrops":"false","passivemobs":"false","allpiecesunlocked":"false","worldlevellockedtools":"false","nobuildingfall":"false","fire":"false","noheavysnow":"false","noworkbench":"false","allrecipesunlocked":"false","deathskillsreset":"false","nomap":"false","deathkeepinventory":"false","allheavysnow":"false","nobossportals":"false","deathkeepequip":"false","nocraftcost":"false","deathdeleteitems":"false","dungeonbuild":"false","teleportall":"true","nobuildcost":"true"},"GameModifiers":{"carryweightrate":"100","skillgainrate":"100","playerdamage":"100","movestaminarate":"100","skillreductionrate":"100","enemyspeedsize":"100","foodrate":"100","staminarate":"100","damagetaken":"100","enemyleveluprate":"100","enemydamage":"100","eitrrate":"100","worldlevel":"0","eventrate":"100","staminaregenrate":"100","adrenalinerate":"100","durabilityrate":"100","resourcerate":"100"},"WorldSaves":{"backupshort":"2","backups":"4","backuplong":"12","saveinterval":"30"},"Performance":{"simulationdistance":"2"}},"logs":{"errors":0,"warnings":0,"oom":0,"available":true},"history":[{"memory_bytes":2183643136,"ram_mib":10240,"memory_pct":20.34,"cpu_absolute":0.604,"players":0,"max_players":10,"steam_rtt_ms":98,"state":"online","active_game":"valheim","measured_at":"2026-11-30T20:56:37Z"},{"memory_bytes":1868357632,"ram_mib":10240,"memory_pct":17.4,"cpu_absolute":0.688,"players":0,"max_players":10,"steam_rtt_ms":147,"day":298,"state":"online","active_game":"valheim","measured_at":"2026-11-30T21:13:33Z"}]}
+{
+  "memory_bytes": 1870942208,
+  "ram_mib": 10240,
+  "memory_pct": 17.42,
+  "cpu_absolute": 0.722,
+  "cpu_limit": 800,
+  "disk_bytes": 5617091000,
+  "uptime": 1041683,
+  "network_rx_bytes": 1512074,
+  "network_tx_bytes": 563155,
+  "players": 0,
+  "max_players": 10,
+  "steam_rtt_ms": 143,
+  "steam_total_ms": 251,
+  "day": 298,
+  "state": "online",
+  "active_game": "valheim",
+  "branch": "public-test",
+  "build_status": "unknown",
+  "version_status": "compatible_update",
+  "mod_loader": "enabled",
+  "mods_status": "loaded_plugins",
+  "ping_status": "empty",
+  "telemetry_source": "native_plugin",
+  "measured_at": "2026-11-30T21:24:55Z",
+  "query_verified": true,
+  "auto_update": false,
+  "server_version": "1.0.30",
+  "installed_build": "26870897",
+  "game_time": "01:39",
+  "world_sample_at": "2026-11-30T21:24:35Z",
+  "schema": 2,
+  "interval_minutes": 30,
+  "release": {
+    "latest_version": "1.0.32",
+    "minimum_compatible": "1.0.30",
+    "release_source": "steam_official_news",
+    "release_at": "2026-11-30"
+  },
+  "latest_version": "1.0.32",
+  "mods": [
+    {
+      "name": "Honeymoon Telemetry",
+      "version": "1.0.0"
+    }
+  ],
+  "world_settings": {
+    "PresetModifiers": {
+      "preset": "normal"
+    },
+    "WorldModifiers": {
+      "raids": "",
+      "combat": "",
+      "deathpenalty": "",
+      "resources": "muchmore",
+      "portals": ""
+    },
+    "KeyModifiers": {
+      "deathkeepinventory": "false",
+      "noheavysnow": "false",
+      "allheavysnow": "false",
+      "worldlevellockedtools": "false",
+      "nobuildingfall": "false",
+      "nopseudodrops": "false",
+      "allpiecesunlocked": "false",
+      "allrecipesunlocked": "false",
+      "deathdeleteitems": "false",
+      "deathdeleteunequipped": "false",
+      "deathkeepequip": "false",
+      "deathskillsreset": "false",
+      "dungeonbuild": "false",
+      "nobuildcost": "true",
+      "nocraftcost": "false",
+      "nobossportals": "false",
+      "nomap": "false",
+      "noportals": "false",
+      "noworkbench": "false",
+      "passivemobs": "false",
+      "playerevents": "false",
+      "teleportall": "true",
+      "fire": "false"
+    },
+    "GameModifiers": {
+      "durabilityrate": "100",
+      "carryweightrate": "100",
+      "adrenalinerate": "100",
+      "eitrrate": "100",
+      "worldlevel": "0",
+      "foodrate": "100",
+      "damagetaken": "100",
+      "enemydamage": "100",
+      "enemyleveluprate": "100",
+      "enemyspeedsize": "100",
+      "eventrate": "100",
+      "movestaminarate": "100",
+      "playerdamage": "100",
+      "resourcerate": "100",
+      "skillgainrate": "100",
+      "skillreductionrate": "100",
+      "staminarate": "100",
+      "staminaregenrate": "100"
+    },
+    "WorldSaves": {
+      "saveinterval": "30",
+      "backupshort": "2",
+      "backuplong": "12",
+      "backups": "4"
+    },
+    "Performance": {
+      "simulationdistance": "2"
+    }
+  },
+  "logs": {
+    "available": true,
+    "errors": 0,
+    "warnings": 0,
+    "oom": 0
+  },
+  "history": [
+    {
+      "memory_bytes": 2183643136,
+      "ram_mib": 10240,
+      "memory_pct": 20.34,
+      "cpu_absolute": 0.604,
+      "players": 0,
+      "max_players": 10,
+      "steam_rtt_ms": 98,
+      "state": "online",
+      "active_game": "valheim",
+      "measured_at": "2026-11-30T20:56:37Z"
+    },
+    {
+      "memory_bytes": 1868357632,
+      "ram_mib": 10240,
+      "memory_pct": 17.4,
+      "cpu_absolute": 0.688,
+      "players": 0,
+      "max_players": 10,
+      "steam_rtt_ms": 147,
+      "day": 298,
+      "state": "online",
+      "active_game": "valheim",
+      "measured_at": "2026-11-30T21:13:33Z"
+    },
+    {
+      "memory_bytes": 1870942208,
+      "ram_mib": 10240,
+      "memory_pct": 17.42,
+      "cpu_absolute": 0.722,
+      "players": 0,
+      "max_players": 10,
+      "steam_rtt_ms": 143,
+      "day": 298,
+      "state": "online",
+      "active_game": "valheim",
+      "measured_at": "2026-11-30T21:24:55Z"
+    }
+  ]
+}
