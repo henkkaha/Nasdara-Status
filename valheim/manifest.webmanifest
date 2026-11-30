@@ -1,0 +1,17 @@
+{
+  "name": "Honeymoon — Our Valheim Saga",
+  "short_name": "Honeymoon",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#101d26",
+  "background_color": "#0d1822",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
