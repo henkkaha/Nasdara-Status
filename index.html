@@ -103,7 +103,8 @@ function renderKnock(s){
  const stale=!Number.isFinite(age)||age>75*60000;
  const h=$('knockTitle'),t=$('knockText');
  if(stale){h.textContent='Onko palvelin poissa?';t.textContent='Viimeisin tilatieto on vanhentunut tai puuttuu. Jos peliin ei pääse, koputa ylläpitoon. Pyyntö ei käynnistä palvelinta automaattisesti.'}
- else if((p.state==='offline'&&p.instance_state!=='inactive')||g.reachable===false){h.textContent='Palvelin ei vastaa – koputa ylläpitoon';t.textContent='Lähetä ylläpidolle tarkistus- tai käynnistyspyyntö. Koputus ei käynnistä palvelinta automaattisesti.'}
+ else if(p.instance_state==='inactive'){h.textContent='Valheim on aktiivinen';t.textContent='DayZ on tarkoituksella poissa käytöstä. Koputa ylläpitoon, jos haluat pyytää DayZ-instanssin vaihtoa.'}
+ else if(p.state==='offline'||g.reachable===false){h.textContent='Palvelin ei vastaa – koputa ylläpitoon';t.textContent='Lähetä ylläpidolle tarkistus- tai käynnistyspyyntö. Koputus ei käynnistä palvelinta automaattisesti.'}
  else if(p.state==='starting'||p.state==='stopping'){h.textContent='Palvelimen tila muuttuu';t.textContent='Jos käynnistyminen ei onnistu, voit koputtaa ylläpitoon.'}
  else{h.textContent='Koputa ylläpitoon';t.textContent='Jos peliin ei pääse tai tarvitset ylläpitoa, lähetä tarkistuspyyntö. Viimeisin mittaus kertoo palvelimen tilanteen.'}
 }
@@ -178,7 +179,7 @@ function render(){
  set('map',g.map||'—');set('version',g.version||'—');set('acceleration',num(g.day_acceleration)&&num(g.night_acceleration)?g.day_acceleration+'× / '+g.night_acceleration+'×':'—');set('password',typeof g.password_required==='boolean'?g.password_required?'Kyllä':'Ei':'—');set('network',num(p.network_rx_bytes)&&num(p.network_tx_bytes)?gib(p.network_rx_bytes)+' / '+gib(p.network_tx_bytes):'—');set('interval',payload.interval_minutes+' min');
  const note=$('healthNote');
  if(num(s.memory_pct)&&s.memory_pct>=85){note.classList.remove('hidden');set('healthTitle',s.memory_pct>=95?'Kriittinen muistikuorma':'Kohonnut muistikuorma');set('healthDetail','Muisti '+pct(s.memory_pct)+' kiintiöstä viime mittauksessa. Käynnissä olevaa peliä ei pysäytetä automaattisesti. Tarkkaile kehitystä.')}
- else if(p.state==='offline'||g.reachable===false){note.classList.remove('hidden');set('healthTitle','Palvelimen yhteysvaroitus');set('healthDetail','Hallinnan tila ja Steam-kysely näkyvät yllä. Yksittäinen kyselyn epäonnistuminen ei yksinään vahvista kaatumista.')}
+ else if(p.instance_state!=='inactive'&&(p.state==='offline'||g.reachable===false)){note.classList.remove('hidden');set('healthTitle','Palvelimen yhteysvaroitus');set('healthDetail','Hallinnan tila ja Steam-kysely näkyvät yllä. Yksittäinen kyselyn epäonnistuminen ei yksinään vahvista kaatumista.')}
  else note.classList.add('hidden');
  freshness();renderRange();
 }
