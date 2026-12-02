@@ -47,7 +47,7 @@
 <section class="section" id="versions"><div class="section-head"><h2>Versions &amp; mods</h2><a class="section-note" href="https://www.valheimgame.com/news/" target="_blank" rel="noopener noreferrer">Official updates ↗</a></div><div class="columns"><article class="card"><div class="version-title" id="versionState"><span class="dot"></span><strong id="versionLabel">Checking compatibility</strong></div><div class="version-pair"><div><div class="label">Installed</div><strong id="installed">—</strong></div><span class="arrow">→</span><div><div class="label">Latest official</div><strong id="latest">—</strong></div></div><div id="versionNote" class="detail"></div><dl class="rows" id="versionRows"></dl></article><article class="card"><h3>Server-side plugins</h3><div class="mods" id="mods"></div><dl class="rows" id="modRows"></dl></article></div></section>
 <section class="section" id="settings"><div class="section-head"><h2>World settings</h2><span class="section-note">Configured values</span></div><article class="card"><dl class="rows" id="settingsRows"></dl><details><summary>All verified settings</summary><dl class="rows" id="allSettings"></dl></details></article></section>
 <section class="section"><article class="card knock"><div><h2>Knock at the gate</h2><p>Request a server check or start. GitHub sign-in required.</p></div><a id="knock" class="btn primary" target="_blank" rel="noopener noreferrer">Knock on Honeymoon ↗</a></article></section>
-<footer><span>Honeymoon · Valheim</span><span id="footerInterval">30-minute measurements · public aggregate data</span><span>Home screen: Share → Add to Home Screen</span></footer>
+<footer><span>Honeymoon · Valheim</span><span id="footerInterval">30-minute measurement target · updates checked every 30 s · public aggregate data</span><span>Home screen: Share → Add to Home Screen</span></footer>
 </main>
 <script>
 'use strict';
@@ -58,11 +58,12 @@ const fmt=(v,d=0)=>finite(v)?v.toLocaleString('en-GB',{minimumFractionDigits:d,m
 const gib=v=>finite(v)?fmt(v/1073741824,2)+' GiB':'—';
 const stamp=s=>{const t=Date.parse(s);return Number.isFinite(t)?new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Helsinki',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).format(t):'—'};
 const age=s=>{const t=Date.parse(s);return Number.isFinite(t)?(Date.now()-t)/60000:Infinity};
-const fresh=s=>age(s)>=-1&&age(s)<75;
+const fresh=s=>age(s)>=-1&&age(s)<=60;
+const ageLabel=s=>{const m=age(s);if(!Number.isFinite(m)||m<-1)return 'age unknown';if(m<1)return 'less than 1 min ago';const n=Math.floor(m);return n<60?n+' min ago':Math.floor(n/60)+'h '+n%60+'m ago'};
 const node=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=String(txt);if(cls)e.className=cls;return e};
 const ns='http://www.w3.org/2000/svg';
 function svg(tag,attrs={},text){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!=null)e.textContent=text;return e}
-let current=null,connection=null,hours=24,selected=[];
+let current=null,connection=null,hours=24,selected=[],loading=false,fetchFailed=false,sampleSource='',lastChecked=0;
 const active=d=>d?.active_game==='valheim';
 const sampleOnline=d=>active(d)&&d.state==='online';
 function uptime(v){if(!finite(v))return '—';const m=Math.floor(v/60000),day=Math.floor(m/1440),h=Math.floor(m%1440/60);return day?day+'d '+h+'h':h?h+'h '+m%60+'m':m+' min'}
@@ -120,14 +121,57 @@ function drawPlot(name,key,color,min,rows,end,start){const c=node('article',null
  let seg=[];function flush(){if(seg.length>1)chart.append(svg('polyline',{points:seg.map(p=>x(p.t)+','+y(p.v)).join(' '),fill:'none',stroke:color,'stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'}));else if(seg.length)chart.append(svg('circle',{cx:x(seg[0].t),cy:y(seg[0].v),r:3,fill:color}));seg=[]}
  for(const row of rows){const time=Date.parse(row.measured_at);if(!sampleOnline(row)||!finite(row[key])||!Number.isFinite(time)){flush();continue}if(seg.length&&time-seg.at(-1).t>75*60000)flush();seg.push({t:time,v:row[key]})}flush();const last=pts.at(-1);chart.append(svg('circle',{cx:x(last.t),cy:y(last.v),r:4,fill:color,stroke:'#15232d','stroke-width':1.5}));c.append(chart);return c}
 function renderHistory(){const d=current||{},end=Math.max(Date.parse(d.measured_at)||0,Date.now()),start=end-hours*3600000,all=Array.isArray(d.history)?d.history:[];selected=all.filter(r=>Date.parse(r.measured_at)>=start&&Date.parse(r.measured_at)<=end).sort((a,b)=>Date.parse(a.measured_at)-Date.parse(b.measured_at));const target=$('charts');target.replaceChildren();for(const args of [['RAM · % of limit','memory_pct','#e5c58b',100],['Players online','players','#a6d9b2',5],['CPU · % of one core','cpu_absolute','#92c5d8',10],['Player ping · ms','ping_avg_ms','#d4b0d7',50],['Steam RTT · ms','steam_rtt_ms','#a9d8da',50],['World day','day','#e5c58b',1]])target.append(drawPlot(...args,selected,end,start));set('coverage',selected.length+' recorded samples · '+selected.filter(sampleOnline).length+' online observations · no interpolated gaps')}
-function render(d){current=d||{};const f=fresh(current.measured_at),on=sampleOnline(current),s=$('status');s.className='status '+(f&&on&&current.query_verified?'online':f&&current.state==='offline'?'offline':'');set('statusText',!f?'Status unverified · stale data':on?current.query_verified?'Online':'Process running · query unavailable':current.state==='offline'?'Offline':current.state==='starting'?'Starting':current.state==='stopping'?'Stopping':'Status unverified');set('fresh',current.measured_at?'Measured '+stamp(current.measured_at)+' (Finland)'+(f?'':' · Stale'):'No telemetry yet');$('fresh').className='fresh'+(f?'':' stale');set('healthStamp',f?'Last measurement':'Last known measurements');renderConnection();renderClock(current);renderMetrics(current);renderVersion(current);renderSettings(current);renderLogs(current);renderHistory();}
-async function get(path){const r=await fetch(path+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
-async function load(){const b=$('refresh');b.disabled=true;try{const [d,c]=await Promise.allSettled([get('data.json'),get('connection.json')]);if(c.status==='fulfilled')connection=c.value;if(d.status==='fulfilled'&&d.value.schema===2)render(d.value);else{render(current);set('fresh','Refresh failed · '+(current?.measured_at?'last measurement '+stamp(current.measured_at):'no data'));$('fresh').className='fresh stale';}}finally{b.disabled=false}}
+function render(d){current=d||{};const f=fresh(current.measured_at),on=sampleOnline(current),s=$('status');s.className='status '+(f&&on&&current.query_verified?'online':f&&current.state==='offline'?'offline':'');set('statusText',!f?'Status unverified · stale data':on?current.query_verified?'Online':'Process running · query unavailable':current.state==='offline'?'Offline':current.state==='starting'?'Starting':current.state==='stopping'?'Stopping':'Status unverified');set('fresh',current.measured_at?'Measured '+stamp(current.measured_at)+' (Finland) · '+ageLabel(current.measured_at)+(f?'':' · Stale')+(sampleSource?' · '+sampleSource:'')+(fetchFailed?' · Refresh unavailable':''):(fetchFailed?'Refresh unavailable · No verified telemetry':'No telemetry yet'));$('fresh').className='fresh'+(f&&!fetchFailed?'':' stale');set('healthStamp',f?'Last measurement':'Last known measurements');renderConnection();renderClock(current);renderMetrics(current);renderVersion(current);renderSettings(current);renderLogs(current);renderHistory();}
+// Only use the published public repository; no credentials or private data.
+const publicDataURL=path=>{
+  const repo=location.pathname.split('/').filter(Boolean)[0];
+  return location.hostname==='henkkaha.github.io'&&repo&&/^[A-Za-z0-9._-]+$/.test(repo)&&repo!=='.'&&repo!=='..'
+    ? 'https://raw.githubusercontent.com/henkkaha/'+repo+'/main/valheim/'+path : null;
+};
+async function readJSON(url){
+  if(!url)throw Error('Public data source unavailable');
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+  try{
+    const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',credentials:'omit',signal:controller.signal});
+    if(!r.ok)throw Error('HTTP '+r.status);
+    return await r.json();
+  }finally{clearTimeout(timer)}
+}
+function utcTime(value){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$/.test(value))return NaN;
+  const t=Date.parse(value);return Number.isFinite(t)&&t<=Date.now()+60000?t:NaN;
+}
+async function newestSnapshot(path,localPath,validate,timeKey){
+  const responses=await Promise.allSettled([readJSON(localPath),readJSON(publicDataURL(path))]);
+  const sources=['Pages','Public repository'];
+  const candidates=responses.flatMap((r,i)=>{
+    if(r.status!=='fulfilled'||!validate(r.value))return [];
+    const t=utcTime(r.value[timeKey]);
+    return Number.isFinite(t)?[{data:r.value,time:t,source:sources[i]}]:[];
+  });
+  candidates.sort((a,b)=>b.time-a.time);
+  if(!candidates.length)throw Error('No valid public snapshot');
+  return candidates[0];
+}
+const validTelemetry=d=>d?.schema===2&&['online','offline','starting','stopping','unknown'].includes(d.state)&&typeof d.active_game==='string';
+async function load(){
+  if(loading)return;loading=true;const b=$('refresh');b.disabled=true;
+  try{
+    const [d,c]=await Promise.allSettled([newestSnapshot('data.json','data.json',validTelemetry,'measured_at'),readJSON('connection.json')]);
+    if(c.status==='fulfilled'&&validAddress(c.value?.game_address))connection=c.value;
+    if(d.status==='fulfilled'){
+      const old=utcTime(current?.measured_at);
+      if(!Number.isFinite(old)||d.value.time>=old){current=d.value.data;sampleSource=d.value.source;fetchFailed=false;lastChecked=Date.now()}
+      else fetchFailed=true;
+    }else fetchFailed=true;
+    render(current);
+  }finally{loading=false;b.disabled=false}
+}
 $('copy').addEventListener('click',async()=>{const addr=connection?.game_address;if(!validAddress(addr))return;try{await navigator.clipboard.writeText(addr);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy address',1500)}catch{window.prompt('Copy address',addr)}});
 $('refresh').addEventListener('click',load);document.querySelectorAll('[data-hours]').forEach(b=>b.addEventListener('click',()=>{hours=Number(b.dataset.hours);document.querySelectorAll('[data-hours]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderHistory()}));
 $('csv').addEventListener('click',()=>{const cols=['measured_at','state','memory_pct','cpu_absolute','players','steam_rtt_ms','ping_avg_ms','day'];const escape=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv=[cols.join(','),...selected.map(r=>cols.map(k=>escape(r[k])).join(','))].join('\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=u;a.download='honeymoon-telemetry.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
 // The published project path identifies the issue repository without displaying its name.
 const project=location.pathname.split('/').filter(Boolean)[0];if(project&&/^[A-Za-z0-9._-]+$/.test(project)){const title=encodeURIComponent('KOPUTUS: Honeymoon Valheim'),body=encodeURIComponent('@henkkaha\n\nCould you check or start the Honeymoon Valheim server?');$('knock').href='https://github.com/henkkaha/'+project+'/issues/new?title='+title+'&body='+body;}else{$('knock').setAttribute('aria-disabled','true')}
-render({});load();setInterval(load,60000);setInterval(()=>{if(current)render(current)},30000);
+render({});load();setInterval(()=>{if(!document.hidden)load()},30000);setInterval(()=>{if(current&&!document.hidden)render(current)},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});window.addEventListener('online',load);window.addEventListener('pageshow',e=>{if(e.persisted)load()});
 </script>
 </body></html>
