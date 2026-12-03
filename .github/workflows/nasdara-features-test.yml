@@ -1,0 +1,17 @@
+name: Nasdara feature UI tests
+on:
+  pull_request:
+    paths:
+      - 'features/**'
+      - 'index.html'
+      - '.github/workflows/nasdara-features-test.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: node --check features/app.js
+      - run: node --test features/test.js
+      - run: python3 -m json.tool features/data.json > /dev/null

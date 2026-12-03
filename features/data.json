@@ -1,0 +1,92 @@
+{
+  "schema": 2,
+  "generated_at": null,
+  "status": "unknown",
+  "world_size": null,
+  "cell_metres": 625,
+  "heat_delay_seconds": 300,
+  "heat": {
+    "at": null,
+    "windows": {
+      "15": [],
+      "60": [],
+      "1440": []
+    }
+  },
+  "statistics": {
+    "24": {
+      "player_seconds": null,
+      "vehicle_metres": null,
+      "recycled": null,
+      "uptime_ms": null,
+      "infected_observed": null,
+      "sessions": null,
+      "deaths": null,
+      "pvp_kills": null,
+      "peak_players": null,
+      "availability_pct": null,
+      "poll_online": 0,
+      "poll_offline": 0,
+      "poll_inactive": 0,
+      "poll_unknown": 0
+    },
+    "168": {
+      "player_seconds": null,
+      "vehicle_metres": null,
+      "recycled": null,
+      "uptime_ms": null,
+      "infected_observed": null,
+      "sessions": null,
+      "deaths": null,
+      "pvp_kills": null,
+      "peak_players": null,
+      "availability_pct": null,
+      "poll_online": 0,
+      "poll_offline": 0,
+      "poll_inactive": 0,
+      "poll_unknown": 0
+    },
+    "720": {
+      "player_seconds": null,
+      "vehicle_metres": null,
+      "recycled": null,
+      "uptime_ms": null,
+      "infected_observed": null,
+      "sessions": null,
+      "deaths": null,
+      "pvp_kills": null,
+      "peak_players": null,
+      "availability_pct": null,
+      "poll_online": 0,
+      "poll_offline": 0,
+      "poll_inactive": 0,
+      "poll_unknown": 0
+    },
+    "all": {
+      "player_seconds": null,
+      "vehicle_metres": null,
+      "recycled": null,
+      "uptime_ms": null,
+      "infected_observed": null,
+      "sessions": null,
+      "deaths": null,
+      "pvp_kills": null,
+      "peak_players": null,
+      "availability_pct": null,
+      "poll_online": 0,
+      "poll_offline": 0,
+      "poll_inactive": 0,
+      "poll_unknown": 0
+    }
+  },
+  "statistics_since": null,
+  "adm_as_of": null,
+  "mission_as_of": null,
+  "reads_skipped": 0,
+  "vehicle": {
+    "mode": "unavailable",
+    "eligible": null,
+    "at": null
+  },
+  "bunker": null
+}

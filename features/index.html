@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c211b">
+<title>Nasdara Command Center · Activity &amp; Intelligence</title>
+<link rel="icon" href="../app-icon.png">
+<link rel="stylesheet" href="./style.css">
+<script defer src="https://map.dzbot.de/sdk/v1/dzmap.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <a class="brand" href="../"><img src="../app-icon.png" alt="" width="58" height="58"><span><strong>NASDARA</strong><small>COMMAND CENTER / INTELLIGENCE</small></span></a>
+  <div class="top-actions"><a class="button" href="../">← Tilanne</a><button type="button" id="refresh">Päivitä</button></div>
+</header>
+<div class="statusline" aria-live="polite"><span id="status" class="pill">Odotetaan mittausta</span><span id="asof">—</span></div>
+<section class="bunker panel" aria-labelledby="bunker-title">
+  <div class="eyebrow"><span class="signal" aria-hidden="true">◉</span> RADIO INTELLIGENCE / 80 MHz</div>
+  <div class="section-head"><div><h1 id="bunker-title">Bunker Intelligence</h1><p>Yksi pelin aktivoimista bunkkereista. Muut jäävät löydettäviksi radiolla.</p></div><span class="pill" id="bunker-state">EI HAVAINTOA</span></div>
+  <div id="bunker-details" hidden>
+    <div class="bunker-grid">
+      <div><small>KOORDINAATIT · RUUTU</small><strong id="bunker-grid">—</strong><span id="bunker-pos" class="muted"></span></div>
+      <div><small>OVIKOODI</small><strong class="pin" id="bunker-pin">—</strong></div>
+      <div><small>HAVAINNON VOIMASSAOLO</small><strong id="bunker-time">—</strong><span class="muted">Ei bunkkerin sulkeutumisajastin.</span></div>
+    </div>
+    <div class="actions"><button id="locate" type="button">Näytä kartalla</button><button id="copy" type="button">Kopioi ruutu ja koodi</button><span id="bunker-sampled" class="muted"></span></div>
+  </div>
+  <p id="bunker-empty" class="notice">Aktiivista, tuoretta bunkkerihavaintoa ei ole saatavilla.</p>
+</section>
+<section class="panel map-panel" id="activity" aria-labelledby="map-title">
+  <div class="section-head"><div><div class="eyebrow">FIELD OPERATIONS</div><h2 id="map-title">Live Heatmap</h2><p>Viiveellä julkaistavat 625 metrin aktiivisuusalueet – ei yksittäisiä pelaajia.</p></div><button id="reset-map" type="button">Koko kartta</button></div>
+  <div class="toolbar"><div class="segments" role="group" aria-label="Aktiivisuusjakso"><button data-window="15" type="button" aria-pressed="true">15 min</button><button data-window="60" type="button" aria-pressed="false">1 h</button><button data-window="1440" type="button" aria-pressed="false">24 h</button></div><span class="muted" id="heat-stamp">Ei mittausta</span></div>
+  <div id="map-shell"><div id="real-map" aria-label="Nasdaran topografinen kartta"></div><canvas id="grid-map" width="700" height="700" hidden aria-label="Nasdaran koordinaattiruudukko"></canvas></div>
+  <div class="map-foot"><div class="legend"><span><i style="--swatch:#e7d34e"></i> Vähäinen</span><span><i style="--swatch:#f6a33e"></i> Aktiivinen</span><span><i style="--swatch:#f26937"></i> Vilkas</span><span><i style="--swatch:#d92b35"></i> Hotspot</span></div><a href="https://map.dzbot.de/" target="_blank" rel="noopener noreferrer">Kartta © dzbot.de</a></div>
+  <p class="notice" id="heat-note">Odotetaan todellista DayZ-mittausdataa.</p>
+</section>
+<section class="panel" aria-labelledby="stats-title">
+  <div class="section-head"><div><div class="eyebrow">MASTER DATA</div><h2 id="stats-title">Palvelimen tilastot</h2><p>Koonti säilyy käynnistysten ja offline-jaksojen yli.</p></div></div>
+  <div class="toolbar"><div class="segments" role="group" aria-label="Tilastojakso"><button data-period="24" type="button" aria-pressed="false">24 h</button><button data-period="168" type="button" aria-pressed="false">7 vrk</button><button data-period="720" type="button" aria-pressed="false">30 vrk</button><button data-period="all" type="button" aria-pressed="true">Kaikki</button></div><span class="muted" id="stats-since"></span></div>
+  <div class="stats" id="metrics"></div>
+  <p class="notice" id="coverage">Tietojen lähteet ja kattavuus näkyvät ensimmäisen mittauksen jälkeen.</p>
+</section>
+<section class="panel" aria-labelledby="vehicle-title">
+  <div class="section-head"><div><div class="eyebrow">MOBILITY SYSTEM</div><h2 id="vehicle-title">Vehicle Recycling System</h2><p>Ajoneuvot ovat kulkemista varten. Ei pysyvää ajoneuvojen varastointia.</p></div><span class="pill" id="vehicle-mode">EI MITTAUSTA</span></div>
+  <div class="vehicle-grid"><div><small>KÄYTTÄMÄTTÖMYYS</small><strong>15 min</strong></div><div><small>SUOJAETÄISYYS</small><strong>100 m</strong></div><div><small>AJOVALMIUS UUTENA</small><strong>100 %</strong></div><div><small>VAROITUS</small><strong>10 min</strong></div></div>
+  <p class="notice" id="vehicle-note">Tavoiteasetukset. Kierrätystä ei ole vahvistettu aktiiviseksi.</p>
+</section>
+<footer>Nasdara Command Center · Julkinen koontidata. Ei pelaajatunnisteita, sijaintihistoriaa tai ajoneuvojen sijainteja. DayZ © Bohemia Interactive. <a href="https://dzbot.de/legal/map-sdk-terms" target="_blank" rel="noopener noreferrer">Kartan käyttöehdot</a>.</footer>
+</main>
+</body>
+</html>
