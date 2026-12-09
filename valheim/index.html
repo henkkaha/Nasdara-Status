@@ -18,13 +18,15 @@
 @media(max-width:850px){.hero{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.connect,.clock{padding:17px}.clock-time{font-size:54px}.columns{grid-template-columns:1fr}.brand img{width:47px;height:47px}}
 @media(max-width:580px){main{padding:14px 12px 32px}header{margin-bottom:13px;gap:8px}.brand{gap:9px}.brand img{width:44px;height:44px}h1{font-size:25px}.brand .sub{font-size:10px}.toolbar{gap:4px}.toolbar .desktop{display:none}.nav{margin-bottom:12px}.nav a{padding:6px 8px;font-size:11px}.hero{grid-template-columns:1fr}.connect{padding:16px;gap:8px}.join-title{display:none}.address{font-size:22px}.clock{border-left:0;border-top:1px solid #43554f;padding:14px 16px 9px}.clock-time{font-size:58px}.clock-day{font-size:20px}.section{margin-top:20px}.section h2{font-size:20px}.metrics,.charts,.columns{gap:8px}.metric-card{padding:12px;min-height:98px}.value{font-size:24px}.charts{grid-template-columns:1fr}.card{padding:12px}.knock{align-items:flex-start;flex-direction:column}.knock .btn{width:100%}.section-note{font-size:10px}.event time{font-size:9px}.log-summary div{padding:9px 8px}.log-summary strong{font-size:22px}.version-pair strong{font-size:23px}.clockfoot{font-size:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#refreshResult:empty{display:none}#refreshResult{margin:0 0 12px;color:var(--text)}
 </style>
 </head>
 <body><main>
 <header>
 <div class="brand"><img src="app-icon.png" alt="" width="53" height="53"><div><div class="eyebrow">Valheim · Deep North</div><h1>Honeymoon</h1><div class="sub">Viking the Wood · Witch Woman</div></div></div>
-<div class="toolbar"><button class="btn desktop" id="csv">CSV</button><button class="btn" id="refresh" aria-label="Refresh dashboard">↻ Refresh</button></div>
+<div class="toolbar"><button class="btn desktop" id="csv">CSV</button><button class="btn" type="button" id="refresh" aria-label="Refresh dashboard" aria-describedby="refreshResult">↻ Refresh</button></div>
 </header>
+<p id="refreshResult" class="detail" role="status" aria-live="polite" aria-atomic="true"></p>
 <nav class="nav" aria-label="Dashboard sections"><a href="#overview">Overview</a><a href="#performance">Performance</a><a href="#logs">Logs</a><a href="#versions">Versions</a><a href="#settings">World settings</a><a href="battle/">Battle Chronicle ↗</a></nav>
 <section id="overview" class="hero" aria-label="Server connection and world clock">
 <div class="connect"><div class="status" id="status"><span class="dot"></span><span id="statusText">Checking realm</span></div><h2 class="join-title">Join our realm</h2><code class="address" id="address">—</code><div class="actions"><button id="copy" class="btn" disabled>Copy address</button><a id="join" class="btn primary" aria-disabled="true">Join game ↗</a></div><div class="fresh" id="fresh" aria-live="polite">Loading telemetry</div><div class="detail" id="connectionNote">Valheim → Join Game → Add Server</div></div>
@@ -63,7 +65,7 @@ const ageLabel=s=>{const m=age(s);if(!Number.isFinite(m)||m<-1)return 'age unkno
 const node=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=String(txt);if(cls)e.className=cls;return e};
 const ns='http://www.w3.org/2000/svg';
 function svg(tag,attrs={},text){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!=null)e.textContent=text;return e}
-let current=null,connection=null,hours=24,selected=[],loading=false,fetchFailed=false,sampleSource='',lastChecked=0;
+let current=null,connection=null,hours=24,selected=[],inFlight=null,manualPending=false,fetchFailed=false,sampleSource='';
 const active=d=>d?.active_game==='valheim';
 const sampleOnline=d=>active(d)&&d.state==='online';
 function uptime(v){if(!finite(v))return '—';const m=Math.floor(v/60000),day=Math.floor(m/1440),h=Math.floor(m%1440/60);return day?day+'d '+h+'h':h?h+'h '+m%60+'m':m+' min'}
@@ -121,18 +123,18 @@ function drawPlot(name,key,color,min,rows,end,start){const c=node('article',null
  let seg=[];function flush(){if(seg.length>1)chart.append(svg('polyline',{points:seg.map(p=>x(p.t)+','+y(p.v)).join(' '),fill:'none',stroke:color,'stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'}));else if(seg.length)chart.append(svg('circle',{cx:x(seg[0].t),cy:y(seg[0].v),r:3,fill:color}));seg=[]}
  for(const row of rows){const time=Date.parse(row.measured_at);if(!sampleOnline(row)||!finite(row[key])||!Number.isFinite(time)){flush();continue}if(seg.length&&time-seg.at(-1).t>75*60000)flush();seg.push({t:time,v:row[key]})}flush();const last=pts.at(-1);chart.append(svg('circle',{cx:x(last.t),cy:y(last.v),r:4,fill:color,stroke:'#15232d','stroke-width':1.5}));c.append(chart);return c}
 function renderHistory(){const d=current||{},end=Math.max(Date.parse(d.measured_at)||0,Date.now()),start=end-hours*3600000,all=Array.isArray(d.history)?d.history:[];selected=all.filter(r=>Date.parse(r.measured_at)>=start&&Date.parse(r.measured_at)<=end).sort((a,b)=>Date.parse(a.measured_at)-Date.parse(b.measured_at));const target=$('charts');target.replaceChildren();for(const args of [['RAM · % of limit','memory_pct','#e5c58b',100],['Players online','players','#a6d9b2',5],['CPU · % of one core','cpu_absolute','#92c5d8',10],['Player ping · ms','ping_avg_ms','#d4b0d7',50],['Steam RTT · ms','steam_rtt_ms','#a9d8da',50],['World day','day','#e5c58b',1]])target.append(drawPlot(...args,selected,end,start));set('coverage',selected.length+' recorded samples · '+selected.filter(sampleOnline).length+' online observations · no interpolated gaps')}
-function render(d){current=d||{};const f=fresh(current.measured_at),on=sampleOnline(current),s=$('status');s.className='status '+(f&&on&&current.query_verified?'online':f&&current.state==='offline'?'offline':'');set('statusText',!f?'Status unverified · stale data':on?current.query_verified?'Online':'Process running · query unavailable':current.state==='offline'?'Offline':current.state==='starting'?'Starting':current.state==='stopping'?'Stopping':'Status unverified');set('fresh',current.measured_at?'Measured '+stamp(current.measured_at)+' (Finland) · '+ageLabel(current.measured_at)+(f?'':' · Stale')+(sampleSource?' · '+sampleSource:'')+(fetchFailed?' · Refresh unavailable':''):(fetchFailed?'Refresh unavailable · No verified telemetry':'No telemetry yet'));$('fresh').className='fresh'+(f&&!fetchFailed?'':' stale');set('healthStamp',f?'Last measurement':'Last known measurements');renderConnection();renderClock(current);renderMetrics(current);renderVersion(current);renderSettings(current);renderLogs(current);renderHistory();}
+function render(d){current=d||{};const f=fresh(current.measured_at),on=sampleOnline(current),s=$('status');s.className='status '+(f&&on&&current.query_verified?'online':f&&current.state==='offline'?'offline':'');set('statusText',!f?'Status unverified · stale data':on&&age(current.measured_at)>(current.interval_minutes||30)?'Online at last measurement':on?current.query_verified?'Online':'Process running · query unavailable':current.state==='offline'?'Offline':current.state==='starting'?'Starting':current.state==='stopping'?'Stopping':'Status unverified');set('fresh',current.measured_at?'Measured '+stamp(current.measured_at)+' (Finland) · '+ageLabel(current.measured_at)+(f?(age(current.measured_at)>(current.interval_minutes||30)?' · Next measurement overdue':''):' · Stale')+(sampleSource?' · '+sampleSource:'')+(fetchFailed?' · Refresh unavailable':''):(fetchFailed?'Refresh unavailable · No verified telemetry':'No telemetry yet'));$('fresh').className='fresh'+(f&&!fetchFailed?'':' stale');set('healthStamp',f?'Last measurement':'Last known measurements');renderConnection();renderClock(current);renderMetrics(current);renderVersion(current);renderSettings(current);renderLogs(current);renderHistory();}
 // Only use the published public repository; no credentials or private data.
 const publicDataURL=path=>{
   const repo=location.pathname.split('/').filter(Boolean)[0];
   return location.hostname==='henkkaha.github.io'&&repo&&/^[A-Za-z0-9._-]+$/.test(repo)&&repo!=='.'&&repo!=='..'
     ? 'https://raw.githubusercontent.com/henkkaha/'+repo+'/main/valheim/'+path : null;
 };
-async function readJSON(url){
+async function readJSON(url,headers={}){
   if(!url)throw Error('Public data source unavailable');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
   try{
-    const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',credentials:'omit',signal:controller.signal});
+    const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',credentials:'omit',headers,signal:controller.signal});
     if(!r.ok)throw Error('HTTP '+r.status);
     return await r.json();
   }finally{clearTimeout(timer)}
@@ -141,9 +143,17 @@ function utcTime(value){
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$/.test(value))return NaN;
   const t=Date.parse(value);return Number.isFinite(t)&&t<=Date.now()+60000?t:NaN;
 }
-async function newestSnapshot(path,localPath,validate,timeKey){
-  const responses=await Promise.allSettled([readJSON(localPath),readJSON(publicDataURL(path))]);
+async function newestSnapshot(path,localPath,validate,timeKey,manual){
+  const rawURL=publicDataURL(path);
+  const requests=[readJSON(localPath),readJSON(rawURL)];
   const sources=['Pages','Public repository'];
+  if(manual&&rawURL){
+    const repo=location.pathname.split('/').filter(Boolean)[0];
+    requests.push(readJSON('https://api.github.com/repos/henkkaha/'+repo+'/contents/valheim/'+path+'?ref=main',
+      {Accept:'application/vnd.github.raw+json'}));
+    sources.push('Repository API');
+  }
+  const responses=await Promise.allSettled(requests);
   const candidates=responses.flatMap((r,i)=>{
     if(r.status!=='fulfilled'||!validate(r.value))return [];
     const t=utcTime(r.value[timeKey]);
@@ -154,21 +164,61 @@ async function newestSnapshot(path,localPath,validate,timeKey){
   return candidates[0];
 }
 const validTelemetry=d=>d?.schema===2&&['online','offline','starting','stopping','unknown'].includes(d.state)&&typeof d.active_game==='string';
-async function load(){
-  if(loading)return;loading=true;const b=$('refresh');b.disabled=true;
+const checkClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Helsinki',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+async function checkTelemetry(manual){
   try{
-    const [d,c]=await Promise.allSettled([newestSnapshot('data.json','data.json',validTelemetry,'measured_at'),readJSON('connection.json')]);
-    if(c.status==='fulfilled'&&validAddress(c.value?.game_address))connection=c.value;
-    if(d.status==='fulfilled'){
-      const old=utcTime(current?.measured_at);
-      if(!Number.isFinite(old)||d.value.time>=old){current=d.value.data;sampleSource=d.value.source;fetchFailed=false;lastChecked=Date.now()}
-      else fetchFailed=true;
-    }else fetchFailed=true;
-    render(current);
-  }finally{loading=false;b.disabled=false}
+    const latest=await newestSnapshot('data.json','data.json',validTelemetry,'measured_at',manual);
+    const previous=utcTime(current?.measured_at);
+    if(Number.isFinite(previous)&&latest.time<previous){
+      fetchFailed=true;
+      return 'Sources are behind. Showing the last known measurement.';
+    }
+    sampleSource=latest.source;
+    fetchFailed=false;
+    const updated=!Number.isFinite(previous)||latest.time>previous;
+    render(latest.data);
+    return updated?'New measurement loaded.':'No newer measurement published.';
+  }catch{
+    fetchFailed=true;
+    return current?.measured_at?'Could not check for updates. Showing the last known measurement.':'Could not load a measurement. Tap Refresh to retry.';
+  }finally{
+    if(fetchFailed)render(current);
+  }
+}
+async function checkAddress(){
+  try{
+    const address=await readJSON('connection.json');
+    if(validAddress(address?.game_address)){connection=address;renderConnection()}
+  }catch{/* Keep the last verified address. */}
+}
+function load(manual=false){
+  if(manual===true){
+    manualPending=true;
+    set('refresh','Checking…');
+    set('refreshResult','Checking for a newer measurement…');
+    $('refresh').setAttribute('aria-busy','true');
+  }
+  if(inFlight)return inFlight;
+  if(!connection)void checkAddress();
+  inFlight=(async()=>{
+    let checkedManually=false;
+    let message;
+    do{
+      checkedManually=manualPending;
+      message=await checkTelemetry(checkedManually);
+    }while(manualPending&&!checkedManually);
+    if(checkedManually)set('refreshResult',message+' Checked '+checkClock.format(Date.now())+' (Finland).');
+    else if(!fetchFailed&&message==='New measurement loaded.')set('refreshResult','');
+  })().finally(()=>{
+    manualPending=false;
+    inFlight=null;
+    set('refresh','↻ Refresh');
+    $('refresh').removeAttribute('aria-busy');
+  });
+  return inFlight;
 }
 $('copy').addEventListener('click',async()=>{const addr=connection?.game_address;if(!validAddress(addr))return;try{await navigator.clipboard.writeText(addr);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy address',1500)}catch{window.prompt('Copy address',addr)}});
-$('refresh').addEventListener('click',load);document.querySelectorAll('[data-hours]').forEach(b=>b.addEventListener('click',()=>{hours=Number(b.dataset.hours);document.querySelectorAll('[data-hours]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderHistory()}));
+$('refresh').addEventListener('click',()=>load(true));document.querySelectorAll('[data-hours]').forEach(b=>b.addEventListener('click',()=>{hours=Number(b.dataset.hours);document.querySelectorAll('[data-hours]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderHistory()}));
 $('csv').addEventListener('click',()=>{const cols=['measured_at','state','memory_pct','cpu_absolute','players','steam_rtt_ms','ping_avg_ms','day'];const escape=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv=[cols.join(','),...selected.map(r=>cols.map(k=>escape(r[k])).join(','))].join('\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=u;a.download='honeymoon-telemetry.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
 // The published project path identifies the issue repository without displaying its name.
 const project=location.pathname.split('/').filter(Boolean)[0];if(project&&/^[A-Za-z0-9._-]+$/.test(project)){const title=encodeURIComponent('KOPUTUS: Honeymoon Valheim'),body=encodeURIComponent('@henkkaha\n\nCould you check or start the Honeymoon Valheim server?');$('knock').href='https://github.com/henkkaha/'+project+'/issues/new?title='+title+'&body='+body;}else{$('knock').setAttribute('aria-disabled','true')}
