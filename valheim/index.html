@@ -121,8 +121,27 @@ function drawPlot(name,key,color,min,rows,end,start){const c=node('article',null
  for(let i=0;i<4;i++){const at=start+(end-start)*i/3;const txt=new Intl.DateTimeFormat('en-GB',hours===24?{timeZone:'Europe/Helsinki',hour:'2-digit',minute:'2-digit'}:{timeZone:'Europe/Helsinki',day:'2-digit',month:'short'}).format(at);chart.append(svg('text',{x:x(at),y:h-5,'text-anchor':i===0?'start':i===3?'end':'middle',fill:'#a2b7c0','font-size':10},txt))}
  // A missing, offline or stale sample breaks the line rather than fabricating history.
  let seg=[];function flush(){if(seg.length>1)chart.append(svg('polyline',{points:seg.map(p=>x(p.t)+','+y(p.v)).join(' '),fill:'none',stroke:color,'stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'}));else if(seg.length)chart.append(svg('circle',{cx:x(seg[0].t),cy:y(seg[0].v),r:3,fill:color}));seg=[]}
- for(const row of rows){const time=Date.parse(row.measured_at);if(!sampleOnline(row)||!finite(row[key])||!Number.isFinite(time)){flush();continue}if(seg.length&&time-seg.at(-1).t>75*60000)flush();seg.push({t:time,v:row[key]})}flush();const last=pts.at(-1);chart.append(svg('circle',{cx:x(last.t),cy:y(last.v),r:4,fill:color,stroke:'#15232d','stroke-width':1.5}));c.append(chart);return c}
-function renderHistory(){const d=current||{},end=Math.max(Date.parse(d.measured_at)||0,Date.now()),start=end-hours*3600000,all=Array.isArray(d.history)?d.history:[];selected=all.filter(r=>Date.parse(r.measured_at)>=start&&Date.parse(r.measured_at)<=end).sort((a,b)=>Date.parse(a.measured_at)-Date.parse(b.measured_at));const target=$('charts');target.replaceChildren();for(const args of [['RAM · % of limit','memory_pct','#e5c58b',100],['Players online','players','#a6d9b2',5],['CPU · % of one core','cpu_absolute','#92c5d8',10],['Player ping · ms','ping_avg_ms','#d4b0d7',50],['Steam RTT · ms','steam_rtt_ms','#a9d8da',50],['World day','day','#e5c58b',1]])target.append(drawPlot(...args,selected,end,start));set('coverage',selected.length+' recorded samples · '+selected.filter(sampleOnline).length+' online observations · no interpolated gaps')}
+ for(const row of rows){const time=Date.parse(row.measured_at);if(row.recorded&&key==='steam_rtt_ms')continue;if(!sampleOnline(row)||!finite(row[key])||!Number.isFinite(time)){flush();continue}if(seg.length&&time-seg.at(-1).t>(row.recorded&&seg.at(-1).recorded?12:75)*60000)flush();seg.push({t:time,v:row[key],recorded:row.recorded})}flush();const last=pts.at(-1);chart.append(svg('circle',{cx:x(last.t),cy:y(last.v),r:4,fill:color,stroke:'#15232d','stroke-width':1.5}));c.append(chart);return c}
+const recordingColumns=['measured_at','memory_pct','cpu_absolute','players','ping_avg_ms','day'];
+function historyRows(d){
+  const panel=Array.isArray(d.history)?d.history:[];
+  const journal=d.recorder;
+  if(journal?.source!=='server_recorder'||!Array.isArray(journal.rows)||
+      !Array.isArray(journal.columns)||journal.columns.join(',')!==recordingColumns.join(','))return panel;
+  const byTime=new Map();
+  for(const values of journal.rows){
+    if(!Array.isArray(values)||values.length!==recordingColumns.length||!Number.isFinite(utcTime(values[0])))continue;
+    const row={measured_at:values[0],state:'online',active_game:'valheim',recorded:true};
+    recordingColumns.slice(1).forEach((key,i)=>{if(finite(values[i+1]))row[key]=values[i+1]});
+    byTime.set(row.measured_at,row);
+  }
+  for(const row of panel){
+    const recorded=byTime.get(row.measured_at);
+    byTime.set(row.measured_at,recorded&&sampleOnline(row)?{...recorded,...row,recorded:false}:row);
+  }
+  return [...byTime.values()];
+}
+function renderHistory(){const d=current||{},end=Math.max(Date.parse(d.measured_at)||0,Date.now()),start=end-hours*3600000,all=historyRows(d);selected=all.filter(r=>Date.parse(r.measured_at)>=start&&Date.parse(r.measured_at)<=end).sort((a,b)=>Date.parse(a.measured_at)-Date.parse(b.measured_at));const target=$('charts');target.replaceChildren();for(const args of [['RAM · % of limit','memory_pct','#e5c58b',100],['Players online','players','#a6d9b2',5],['CPU · % of one core','cpu_absolute','#92c5d8',10],['Player ping · ms','ping_avg_ms','#d4b0d7',50],['Steam RTT · ms','steam_rtt_ms','#a9d8da',50],['World day','day','#e5c58b',1]])target.append(drawPlot(...args,selected,end,start));set('coverage',selected.length+' samples · '+selected.filter(r=>r.recorded).length+' from the five-minute server recorder · gaps show missing measurements')}
 function render(d){current=d||{};const f=fresh(current.measured_at),on=sampleOnline(current),s=$('status');s.className='status '+(f&&on&&current.query_verified?'online':f&&current.state==='offline'?'offline':'');set('statusText',!f?'Status unverified · stale data':on&&age(current.measured_at)>(current.interval_minutes||30)?'Online at last measurement':on?current.query_verified?'Online':'Process running · query unavailable':current.state==='offline'?'Offline':current.state==='starting'?'Starting':current.state==='stopping'?'Stopping':'Status unverified');set('fresh',current.measured_at?'Measured '+stamp(current.measured_at)+' (Finland) · '+ageLabel(current.measured_at)+(f?(age(current.measured_at)>(current.interval_minutes||30)?' · Next measurement overdue':''):' · Stale')+(sampleSource?' · '+sampleSource:'')+(fetchFailed?' · Refresh unavailable':''):(fetchFailed?'Refresh unavailable · No verified telemetry':'No telemetry yet'));$('fresh').className='fresh'+(f&&!fetchFailed?'':' stale');set('healthStamp',f?'Last measurement':'Last known measurements');renderConnection();renderClock(current);renderMetrics(current);renderVersion(current);renderSettings(current);renderLogs(current);renderHistory();}
 // Only use the published public repository; no credentials or private data.
 const publicDataURL=path=>{
