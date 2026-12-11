@@ -13,6 +13,34 @@ function sumKnown(values) {
   return reported.length ? reported.reduce((sum, n) => sum + n, 0) : null;
 }
 
+// Companion 0.1 marks a participant as reported even when only a remote
+// attacker was observed. A partial encounter full of default zeroes cannot
+// establish that this player's health was sampled. Never use today's heartbeat
+// to interpret older encounters.
+const healthKeys = ['deaths', 'taken', 'healing_received'];
+function encounterPlayers(fight) {
+  return (fight.players || []).map(p => {
+    if (p.reported !== true || fight.coverage === 'observed_all_peers' ||
+        healthKeys.some(k => isnum(p[k]) && p[k] > 0)) return p;
+    return { ...p, deaths: null, taken: null, healing_received: null };
+  });
+}
+
+function summarizePlayers(fights) {
+  const players = fights.flatMap(encounterPlayers).filter(p => p.reported === true);
+  return names.map(name => {
+    const rows = players.filter(p => p.name === name);
+    const player = {name, rows};
+    for (const key of ['damage', 'kills', ...healthKeys]) player[key] = sumKnown(rows.map(p => p[key]));
+    return player;
+  });
+}
+
+function healthTotal(player, key) {
+  if (!isnum(player[key])) return '—';
+  return fmt(player[key]) + (player.rows.some(p => !isnum(p[key])) ? '*' : '');
+}
+
 function sharedSeconds(spans) {
   let total = 0, last = -Infinity;
   for (const [start, end] of spans.sort((a, b) => a[0] - b[0])) {
@@ -57,14 +85,12 @@ function buildDays(records, playDays) {
   }
   for (const day of days.values()) {
     day.fights.sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
-    const players = day.fights.flatMap(f => (f.players || []).filter(p => p.reported === true));
-    day.party = names.map(name => {
-      const rows = players.filter(p => p.name === name);
-      return { name, damage: sumKnown(rows.map(p => p.damage)), kills: sumKnown(rows.map(p => p.kills)),
-        deaths: sumKnown(rows.map(p => p.deaths)) };
-    });
+    day.party = summarizePlayers(day.fights);
     day.damage = sumKnown(day.party.map(p => p.damage));
     day.deaths = sumKnown(day.party.map(p => p.deaths));
+    const incomplete = day.fights.some(f => f.coverage !== 'observed_all_peers' ||
+      (f.players || []).some(p => p.reported !== true || !isnum(p.deaths)));
+    day.deathLabel = isnum(day.deaths) && incomplete ? (day.deaths ? fmt(day.deaths) + '*' : '—') : fmt(day.deaths);
     const minimum = sharedSeconds(day.spans);
     const saved = day.time;
     day.seconds = Math.max(minimum, isnum(saved?.seconds) ? saved.seconds : 0);
@@ -117,7 +143,7 @@ const encounterMetrics = [
 
 function encounterReport(f) {
   const body = el('div', null, 'report');
-  const players = f.players || [], reported = players.filter(p => p.reported === true);
+  const players = encounterPlayers(f), reported = players.filter(p => p.reported === true);
   const total = isnum(f.damage) ? f.damage : sumKnown(reported.map(p => p.damage));
   const meta = el('div', null, 'reportmeta');
   meta.append(el('span', 'All observed damage · ' + fmt(total)), el('span', 'Duration · ' + duration(f.seconds)));
@@ -135,6 +161,8 @@ function encounterReport(f) {
   const headers = ['Metric', ...players.map(p => p.name)];
   body.append(reportTable(headers, encounterMetrics.map(([title, key, digits]) =>
     [title, ...players.map(p => p.reported === true ? fmt(p[key], digits) : '—')])));
+  if (reported.some(p => healthKeys.some(k => !isnum(p[k]))))
+    body.append(el('p', '— Health data unavailable for this encounter.', 'health-note'));
   const types = [...new Set(reported.flatMap(p => Object.keys(p.damage_types || {})))]
     .filter(key => reported.some(p => p.damage_types?.[key] > 0));
   if (types.length) {
@@ -175,9 +203,14 @@ function encounter(f, bossTab, opened) {
 
 function dayReport(day, opened) {
   const body = el('div', null, 'report day-report');
-  const reported = day.party.filter(p => [p.damage, p.kills, p.deaths].some(isnum));
-  if (reported.length) body.append(reportTable(['Adventurer', 'Damage', 'Kills', 'Deaths'],
-    reported.map(p => [p.name, fmt(p.damage), fmt(p.kills), fmt(p.deaths)])));
+  const reported = day.party.filter(p => p.rows.length);
+  if (reported.length) body.append(reportTable(['Metric', ...reported.map(p => p.name)], [
+    ['Damage dealt', ...reported.map(p => fmt(p.damage))],
+    ['Credited kills', ...reported.map(p => fmt(p.kills))],
+    ['Deaths', ...reported.map(p => healthTotal(p, 'deaths'))],
+    ['Damage taken', ...reported.map(p => healthTotal(p, 'taken'))],
+    ['Healing received', ...reported.map(p => healthTotal(p, 'healing_received'))]
+  ]));
   if (day.fights.length) {
     body.append(el('h3', 'Encounters'), el('p', 'Helsinki time. Each range covers one encounter.', 'fine'));
     const list = el('div', null, 'timeline');
@@ -194,7 +227,7 @@ function dayCard(day, opened) {
   const summary = el('summary'), content = el('div', null, 'day-content');
   const date = el('time', longDate.format(day.date), 'day-title'); date.dateTime = day.key;
   const stats = el('dl', null, 'day-stats');
-  for (const [label, value] of [['Playtime', playtime(day)], ['Deaths', fmt(day.deaths)], ['Total damage', fmt(day.damage)]]) {
+  for (const [label, value] of [['Playtime', playtime(day)], ['Deaths', day.deathLabel], ['Total damage', fmt(day.damage)]]) {
     const metric = el('div'); metric.append(el('dt', label), el('dd', value)); stats.append(metric);
   }
   content.append(date, stats); summary.append(content);
@@ -214,7 +247,7 @@ function damageChart(days) {
   const max = Math.max(1, ...days.map(d => d.damage || 0));
   const scroller = el('div', null, 'chart-scroll'), grid = el('div', null, 'chart-grid');
   for (const day of [...days].reverse()) {
-    const label = longDate.format(day.date) + ' · Damage ' + fmt(day.damage) + ' · Deaths ' + fmt(day.deaths);
+    const label = longDate.format(day.date) + ' · Damage ' + fmt(day.damage) + ' · Deaths ' + day.deathLabel;
     const button = el('button', null, 'chart-day'); button.type = 'button'; button.title = label;
     button.setAttribute('aria-label', 'Open ' + label); button.setAttribute('aria-controls', 'day-' + day.key);
     const plot = el('span', null, 'plot');
@@ -229,7 +262,7 @@ function damageChart(days) {
     const value = el('span', fmt(day.damage), 'plot-value');
     plot.append(stack, value);
     button.append(plot, el('span', shortDate.format(day.date), 'plot-date'));
-    if (showDeaths) button.append(el('span', day.deaths > 0 ? '† ' + fmt(day.deaths) : '', 'plot-deaths'));
+    if (showDeaths) button.append(el('span', day.deaths > 0 ? '† ' + day.deathLabel : '', 'plot-deaths'));
     button.addEventListener('click', () => {
       const card = document.getElementById('day-' + day.key);
       card.open = true; card.querySelector('summary').focus({ preventScroll: true });

@@ -42,11 +42,37 @@
 .plot-deaths{display:block;height:16px;color:var(--red);font:600 11px/16px var(--mono)}
 .plot-date{display:block;padding:5px 0 1px;font:11px/1.4 var(--mono)}
 @media(max-width:580px){.adventure-day>summary{padding:14px}.daily-chart{padding:12px 10px 6px}.day-stats{max-width:340px}.daily-chart figcaption{align-items:flex-start}.chart-legend{gap:7px}.plot{height:74px}}
+.setup{font-size:13px;color:var(--muted);max-width:680px}
+.setup>summary{cursor:pointer;color:var(--ice);font-weight:600;padding:7px 0}
+.setup li+li{margin-top:7px}
+.setup ol{padding-left:22px}
+.setup code{overflow-wrap:anywhere;color:var(--text)}
+.setup a:not(.btn),.health-guide a{color:var(--ice)}
+.health-guide{font-size:13px;line-height:1.55;color:var(--text);margin:0 0 3px}
+.notice{margin-bottom:10px}
+.health-note{color:var(--gold);font-size:12px;margin:10px 0 0}
+.stats>div{min-width:0}
+.stats .label{min-height:2.8em;overflow-wrap:anywhere}
+.value.missing{color:var(--muted)}
+.value sup{color:var(--gold);font:500 14px system-ui}
+@media(max-width:370px){.grid{gap:7px}.card{padding:9px}.stats{gap:8px 5px}.stats .label{font-size:9px;letter-spacing:.04em}.value{font-size:19px}.player{font-size:12px}.sigil{width:20px;flex-shrink:0}}
 </style></head><body><main>
 <header><div class="brand"><img src="../icons/sh-192.png" alt=""><div><div class="eyebrow">Honeymoon · Valheim</div><h1>Battle Chronicle</h1></div></div><div class="toolbar"><a class="btn" href="../">← Realm</a><button class="btn" id="refresh" type="button">Refresh</button></div></header>
-<div id="refresh-result" class="fine" role="status"></div><div id="status" class="notice" role="status">Loading battle records…</div><div class="toolbar"><a class="btn" href="downloads/HoneymoonCompanion-0.1.0.zip">Download Companion 0.1.0 · test build</a></div>
-<section class="section"><div class="section-head"><h2>Our adventurers</h2><span class="muted">Recorded encounters only</span></div><div class="grid" id="players"></div><p class="fine">Totals cover recorded encounters. Kills count confirmed lethal hits.</p></section>
-<section class="section" aria-label="Adventure archive">
+<div id="refresh-result" class="fine" role="status"></div><div id="status" class="notice" role="status">Loading battle records…</div>
+<p class="health-guide" id="health-guide" hidden></p>
+<details class="setup" id="setup">
+  <summary>Set up health tracking on Windows</summary>
+  <p>Each player needs Companion on their own PC to report deaths, damage taken and healing received. Other players can see some of your hits even if your PC sends no health data. These encounter totals are public under your character name.</p>
+  <a class="btn" download href="downloads/HoneymoonCompanion-0.1.0-Windows-1.0.32.zip">Download Companion 0.1.0 · Windows Steam 1.0.32</a>
+  <ol>
+    <li>Close Valheim. In <a href="https://thunderstore.io/c/valheim/p/ebkr/r2modman/">r2modman</a>, open a separate Honeymoon profile for Valheim with <strong>denikson BepInExPack Valheim 5.4.2360</strong>.</li>
+    <li>Open <strong>Settings → Browse profile folder</strong>. Copy <code>plugins/HoneymoonCompanion.dll</code> from the ZIP into <code>BepInEx/plugins</code>. Replace any older Companion DLL in that profile. Keep only one copy.</li>
+    <li>Choose <strong>Start modded</strong> and join Honeymoon. With both players in the world, look for <strong>2 / 2 clients reporting</strong> in a new snapshot. Check a completed encounter after the next update.</li>
+  </ol>
+  <p>Still missing? Look in <code>BepInEx/LogOutput.log</code> for <code>Honeymoon Companion 0.1.0 ready</code>. If the game assembly is unverified, use a matching client build. This test package is for Windows Steam 1.0.32 only. Starting vanilla skips Companion.</p>
+</details>
+<section class="section"><div class="section-head"><h2>Our adventurers</h2><span class="muted">Recorded encounters only</span></div><div class="grid" id="players"></div><p class="fine">— No confirmed reading. &nbsp; * Partial total from recorded encounters. Kills count confirmed lethal hits.</p></section>
+<section class="section" aria-label="Combat archive">
   <div class="archive-tabs" role="group" aria-label="Archive view">
     <button type="button" data-filter="days" aria-pressed="true">Adventure Days</button>
     <button type="button" data-filter="boss" aria-pressed="false">Bosses</button>
@@ -54,7 +80,7 @@
   <div id="archive"></div>
 </section>
 <footer>Dates and times use Helsinki time. Party damage and deaths come from reported adventurers. Encounters count towards the day they end. Boss reports can include nearby enemies and separate phases.</footer>
-</main><script src="adventures.js"></script><script>
+</main><script src="adventures.js?v=health1"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const names=['Viking the Wood','Witch Woman'];
@@ -64,8 +90,45 @@ const el=(tag,txt,cls)=>{let n=document.createElement(tag);if(txt!=null)n.textCo
 const duration=x=>isnum(x)?Math.floor(x/60)+'m '+Math.floor(x%60)+'s':'—';
 const date=x=>{if(typeof x!=='string')return '—';return x.replace('T',' ').replace(/Z$/,' UTC')};
 let data=null,loading=false,fetchFailed=false,sampleSource='';
-function stat(label,value){const d=el('div');d.append(el('div',label,'label'),el('div',value,'value'));return d}
-function renderPlayers(){const g=$('players');g.replaceChildren();let all=(data?.records||[]).filter(f=>f.kind==='boss'||f.kind==='hunt');for(const name of names){let rows=all.flatMap(f=>(f.players||[]).filter(p=>p.name===name&&p.reported===true));let sum=k=>{const a=rows.map(r=>r[k]).filter(isnum);return a.length?fmt(a.reduce((s,v)=>s+v,0)):'—'};let peak=rows.map(r=>r.max_hit).filter(isnum);let c=el('article',null,'card'),p=el('div',null,'player');p.append(el('span',name==='Witch Woman'?'✦':'ᛏ','sigil '+(name==='Viking the Wood'?'viking':'')),el('span',name));let s=el('div',null,'stats');s.append(stat('Damage dealt',sum('damage')),stat('Credited kills',sum('kills')),stat('Deaths',sum('deaths')),stat('Biggest hit',peak.length?fmt(Math.max(...peak)):'—'),stat('Damage taken',sum('taken')),stat('Summon / pet damage',sum('pet_damage')),stat('Healing received',sum('healing_received')),stat('Encounters',rows.length?fmt(rows.length):'—'));c.append(p,s);g.append(c)}}
+function stat(label, value) {
+  const box = el('div'), content = el('div', value, 'value');
+  if (value === '—') {
+    content.classList.add('missing');
+    content.setAttribute('aria-label', 'No confirmed reading');
+  } else if (value.endsWith('*')) {
+    content.textContent = value.slice(0, -1);
+    content.append(el('sup', '*'));
+    content.title = 'Partial total';
+  }
+  box.append(el('div', label, 'label'), content);
+  return box;
+}
+
+function renderPlayers() {
+  const grid = $('players'), guide = $('health-guide');
+  grid.replaceChildren();
+  const fights = (data?.records || []).filter(f => f.kind === 'boss' || f.kind === 'hunt');
+  const party = summarizePlayers(fights);
+  const missing = [];
+  for (const [index, player] of party.entries()) {
+    const {name, rows} = player;
+    const card = el('article', null, 'card'), header = el('div', null, 'player');
+    header.append(el('span', index ? '✦' : 'ᛏ', index ? 'sigil' : 'sigil viking'), el('span', name));
+    const stats = el('div', null, 'stats');
+    const peak = rows.map(r => r.max_hit).filter(isnum);
+    stats.append(
+      stat('Damage dealt', fmt(player.damage)), stat('Credited kills', fmt(player.kills)),
+      stat('Deaths', healthTotal(player, 'deaths')), stat('Biggest hit', peak.length ? fmt(Math.max(...peak)) : '—'),
+      stat('Damage taken', healthTotal(player, 'taken')), stat('Summon / pet damage', fmt(sumKnown(rows.map(r => r.pet_damage)))),
+      stat('Healing received', healthTotal(player, 'healing_received')), stat('Encounters', rows.length ? fmt(rows.length) : '—')
+    );
+    card.append(header, stats);
+    if (rows.length && !healthKeys.some(key => isnum(player[key]))) missing.push(name);
+    grid.append(card);
+  }
+  guide.hidden = !missing.length;
+  guide.textContent = missing.length ? 'No confirmed health data for ' + missing.join(' or ') + '. Each player needs Companion running on their own PC.' : '';
+}
 function render(){const st=data?.status,h=data?.coverage;const at=Date.parse(data?.updated_at||'');const fresh=Number.isFinite(at)&&Date.now()-at>=-60000&&Date.now()-at<=60*60000;const labels={ready:'Companion online · clients reporting',waiting_for_clients:'Companion ready · waiting for players',partial:'Partial coverage · not every connected player is reporting',inactive:'Realm not active · archive retained',unavailable:'Combat collection unavailable · archive retained',backlog:'Import backlog or rejected reports · archive retained',setup_required:'Companion not active on the server yet'};let t=labels[st]||'Combat collection not active yet';if(!fresh&&Number.isFinite(at))t='Stale snapshot · '+t;if(h)t+=' · '+h.reporting+' / '+h.connected+' clients reporting';if(data?.updated_at){const minutes=Math.max(0,Math.floor((Date.now()-at)/60000));t+=' · '+date(data.updated_at)+' · '+minutes+' min ago'}if(sampleSource)t+=' · '+sampleSource;if(fetchFailed)t+=' · Refresh unavailable; previous reports retained';$('status').textContent=t;renderPlayers();renderArchive()}
 // Only use the published public repository; no credentials or private data.
 const publicDataURL=path=>{
